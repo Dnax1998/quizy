@@ -45,15 +45,11 @@ align-items:center;
 gap:11px;
 }
 .logo{
-width:40px;
-height:40px;
+width:40px;height:40px;
 border-radius:11px;
 background:linear-gradient(145deg,#2565c8,#12336f);
-display:grid;
-place-items:center;
-color:white;
-font-size:20px;
-font-weight:bold;
+display:grid;place-items:center;
+color:white;font-size:20px;font-weight:bold;
 }
 .brand b{display:block;font-size:16px}
 .brand small{color:var(--muted)}
@@ -65,10 +61,7 @@ text-decoration:none;
 color:#58657a;
 font-weight:bold;
 }
-.nav a.active{
-background:var(--navy);
-color:white;
-}
+.nav a.active{background:var(--navy);color:white}
 .note{
 margin-top:auto;
 background:#f5f7fb;
@@ -78,10 +71,7 @@ padding:14px;
 font-size:12px;
 color:#657187;
 }
-main{
-padding:30px;
-min-width:0;
-}
+main{padding:30px;min-width:0}
 .top{
 display:flex;
 justify-content:space-between;
@@ -91,12 +81,9 @@ margin-bottom:22px;
 h1{font-size:27px;margin:6px 0}
 .sub{color:var(--muted)}
 .status{
-background:#effaf4;
-color:var(--green);
-padding:9px 13px;
-border-radius:25px;
-font-size:12px;
-height:max-content;
+background:#effaf4;color:var(--green);
+padding:9px 13px;border-radius:25px;
+font-size:12px;height:max-content;
 }
 .panel,.upload,.kpi,.filters{
 background:white;
@@ -109,9 +96,14 @@ display:flex;
 justify-content:space-between;
 align-items:center;
 gap:15px;
-margin-bottom:17px;
+margin-bottom:10px;
 }
-.upload small{display:block;color:var(--muted);margin-top:5px}
+.upload small{
+display:block;color:var(--muted);margin-top:5px;
+}
+.upload-actions{
+display:flex;gap:8px;flex-wrap:wrap;
+}
 button,.btn{
 border:1px solid #dce2ec;
 border-radius:9px;
@@ -120,13 +112,24 @@ font-weight:bold;
 background:white;
 color:#34435b;
 cursor:pointer;
+display:inline-block;
 }
-.primary{
-background:var(--navy);
-color:white;
-border-color:var(--navy);
-}
+button:hover,.btn:hover{filter:brightness(.96)}
+.primary{background:var(--navy);color:white;border-color:var(--navy)}
+.danger{color:var(--red)}
 input[type=file]{display:none}
+.import-info{
+display:flex;
+justify-content:space-between;
+gap:10px;
+flex-wrap:wrap;
+margin:0 0 17px;
+padding:10px 13px;
+background:#eef3fb;
+border-radius:9px;
+color:#53647e;
+font-size:12px;
+}
 .kpis{
 display:grid;
 grid-template-columns:repeat(4,1fr);
@@ -134,38 +137,28 @@ gap:13px;
 margin-bottom:17px;
 }
 .kpi strong{
-display:block;
-font-size:25px;
-margin:12px 0 5px;
+display:block;font-size:25px;margin:12px 0 5px;
 }
 .kpi small{color:var(--muted)}
 .filters{
-display:flex;
-gap:12px;
-flex-wrap:wrap;
-align-items:end;
-margin-bottom:17px;
+display:flex;gap:12px;flex-wrap:wrap;
+align-items:end;margin-bottom:17px;
 }
 .filter{flex:1;min-width:140px}
 .filter label{
-display:block;
-font-size:11px;
-font-weight:bold;
-color:var(--muted);
+display:block;font-size:11px;
+font-weight:bold;color:var(--muted);
 margin-bottom:6px;
 }
 select,input[type=text]{
-width:100%;
-padding:11px;
+width:100%;padding:11px;
 border:1px solid #dfe5ee;
-border-radius:8px;
-background:white;
+border-radius:8px;background:white;
 }
 .grid{
 display:grid;
 grid-template-columns:1.5fr 1fr;
-gap:15px;
-margin-bottom:17px;
+gap:15px;margin-bottom:17px;
 }
 .bottom{
 display:grid;
@@ -176,16 +169,10 @@ gap:15px;
 .panel p{font-size:11px;color:var(--muted);margin:0 0 15px}
 .chart{height:270px;position:relative}
 .chart.small{height:240px}
-table{
-width:100%;
-border-collapse:collapse;
-font-size:12px;
-}
+table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{
-padding:10px 7px;
-border-bottom:1px solid #edf0f5;
-text-align:left;
-white-space:nowrap;
+padding:10px 7px;border-bottom:1px solid #edf0f5;
+text-align:left;white-space:nowrap;
 }
 th{color:var(--muted);background:#fafbfd}
 td.num,th.num{text-align:right}
@@ -193,10 +180,8 @@ td.num,th.num{text-align:right}
 .negative{color:var(--red);font-weight:bold}
 .table-wrap{overflow:auto}
 .foot{
-text-align:right;
-padding:16px;
-font-size:10px;
-color:#8a94a5;
+text-align:right;padding:16px;
+font-size:10px;color:#8a94a5;
 }
 @media(max-width:1000px){
 .app{grid-template-columns:190px 1fr}
@@ -242,7 +227,8 @@ main{padding:14px}
 
 <div class="note">
 <b>Twoje dane, Twoja kontrola</b>
-Excel analizowany jest lokalnie w przeglądarce.
+<br><br>
+Możesz dodawać kolejne raporty Excel. Dane z plików są łączone w jednym zestawieniu.
 </div>
 </aside>
 
@@ -254,28 +240,33 @@ Excel analizowany jest lokalnie w przeglądarce.
 MAGAZYN · RAPORTY · SPRZEDAŻ
 </div>
 <h1>Analiza sprzedaży</h1>
-<p class="sub">
-Porównuj produkty, miesiące i lata.
-</p>
+<p class="sub">Porównuj produkty, miesiące i lata.</p>
 </div>
 <div class="status">● Gotowy do analizy</div>
 </div>
 
 <section class="upload">
 <div>
-<b>⇧ Wgraj raport sprzedaży Excel</b>
+<b>⇧ Dodaj raport sprzedaży Excel</b>
 <small id="fileName">
-Obsługiwany układ: kod | nazwa | 01.2026 | 02.2026 | ...
+Możesz dodawać wiele plików – dane będą łączone.
 </small>
 </div>
-<div>
+<div class="upload-actions">
 <button id="sampleBtn">Dane przykładowe</button>
 <label class="btn primary" for="fileInput">
-＋ Wybierz Excel
+＋ Dodaj Excel
 </label>
-<input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+<input type="file" id="fileInput"
+accept=".xlsx,.xls,.csv" multiple>
 </div>
 </section>
+
+<div class="import-info">
+<span id="importCount">Zaimportowane pliki: 0</span>
+<span id="recordCount">Rekordy sprzedaży: 0</span>
+<span id="productCount">Produkty: 0</span>
+</div>
 
 <section class="kpis">
 <div class="kpi">
@@ -350,7 +341,7 @@ Zmiana rok do roku
 
 <section class="panel">
 <h2>Ranking produktów TOP 10</h2>
-<p>Najlepiej sprzedające się produkty</p>
+<p>Najlepiej sprzedające się produkty w wybranym roku</p>
 <div class="chart small">
 <canvas id="rankChart"></canvas>
 </div>
@@ -381,6 +372,7 @@ Zmiana rok do roku
 </div>
 
 <script>
+
 const months=[
 'Styczeń','Luty','Marzec','Kwiecień',
 'Maj','Czerwiec','Lipiec','Sierpień',
@@ -394,6 +386,7 @@ const shortMonths=[
 
 let rows=[];
 let charts={};
+let importedFiles=[];
 
 const $=id=>document.getElementById(id);
 
@@ -411,8 +404,8 @@ maximumFractionDigits:2
 });
 }
 
-// Odczytywanie nagłówków miesięcy:
-// 01.2026, 02.2026, 2026-01, daty Excela itd.
+// ROZPOZNAWANIE MIESIĘCY
+
 function parseMonth(v){
 
 if(v instanceof Date){
@@ -431,16 +424,19 @@ if(d&&d.m&&d.y){
 return {month:d.m,year:d.y};
 }
 }
+
 }
 
 let s=String(v??'').trim();
 
 let m=s.match(/^(\d{1,2})[./-](\d{4})$/);
+
 if(m&&+m[1]>=1&&+m[1]<=12){
 return {month:+m[1],year:+m[2]};
 }
 
 m=s.match(/^(\d{4})[./-](\d{1,2})$/);
+
 if(m&&+m[2]>=1&&+m[2]<=12){
 return {month:+m[2],year:+m[1]};
 }
@@ -459,7 +455,8 @@ if(i>=0)return {month:i+1,year:null};
 return null;
 }
 
-// Odczytywanie ilości ze sprzedaży
+// ODCZYT ILOŚCI
+
 function numberValue(v){
 
 if(typeof v==='number'){
@@ -473,16 +470,17 @@ let s=String(v??'')
 if(!s||s==='-'||s==='—')return null;
 
 let n=Number(s);
+
 return Number.isFinite(n)?n:null;
 }
 
-// IMPORT EXCEL
+// IMPORT POJEDYNCZEGO ARKUSZA
+
 function importExcel(aoa){
 
 let headerIndex=-1;
 let monthColumns=[];
 
-// Szukamy w pierwszych 30 wierszach nagłówków miesięcy
 for(let ri=0;ri<Math.min(aoa.length,30);ri++){
 
 let found=[];
@@ -509,9 +507,7 @@ break;
 
 }
 
-// FORMAT SZEROKI:
-// KOD | NAZWA PRODUKTU | 01.2026 | 02.2026 | ...
-if(headerIndex>=0){
+if(headerIndex<0)return null;
 
 let header=aoa[headerIndex]||[];
 
@@ -560,65 +556,134 @@ sales:sales
 
 }
 
-if(parsedRows.length){
-
-rows=parsedRows;
-
-refresh();
-
-return true;
-}
+return parsedRows.length?parsedRows:null;
 
 }
 
-alert(
-'Nie udało się rozpoznać układu miesięcy. Sprawdź nagłówki i dane w pierwszym arkuszu Excela.'
-);
+// KLUCZ REKORDU
+// Ten sam produkt + kod + rok + miesiąc = jeden rekord
 
-return false;
+function recordKey(r){
+
+return [
+norm(r.code),
+norm(r.product),
+r.year,
+r.month
+].join('|');
+
 }
 
-// Wczytywanie pliku
+// DODAWANIE DANYCH DO BAZY
+
+function mergeRows(newRows){
+
+const combined=new Map();
+
+rows.forEach(r=>{
+combined.set(recordKey(r),r);
+});
+
+newRows.forEach(r=>{
+// Nowy plik aktualizuje istniejący rekord,
+// jeżeli produkt i miesiąc są identyczne.
+combined.set(recordKey(r),r);
+});
+
+rows=Array.from(combined.values());
+
+}
+
+// IMPORT WIELU PLIKÓW
+
 $('fileInput').addEventListener('change',async e=>{
 
-let file=e.target.files[0];
-if(!file)return;
+const files=Array.from(e.target.files);
 
-$('fileName').textContent=file.name;
+if(!files.length)return;
+
+let imported=[];
+let successful=[];
+let failed=[];
+
+for(const file of files){
 
 try{
 
-let data=await file.arrayBuffer();
+const data=await file.arrayBuffer();
 
-let wb=XLSX.read(data,{
+const wb=XLSX.read(data,{
 cellDates:true
 });
 
-let ws=wb.Sheets[wb.SheetNames[0]];
+const ws=wb.Sheets[wb.SheetNames[0]];
 
-let aoa=XLSX.utils.sheet_to_json(ws,{
+const aoa=XLSX.utils.sheet_to_json(ws,{
 header:1,
 defval:'',
 raw:true
 });
 
-if(aoa.length<2){
-throw new Error('Brak danych');
+const result=importExcel(aoa);
+
+if(result){
+
+imported.push(...result);
+successful.push(file.name);
+
+if(!importedFiles.includes(file.name)){
+importedFiles.push(file.name);
 }
 
-importExcel(aoa);
+}else{
+
+failed.push(file.name);
+
+}
 
 }catch(err){
 
 console.error(err);
-
-alert('Błąd odczytu pliku. Sprawdź, czy plik jest prawidłowym Excelem.');
+failed.push(file.name);
 
 }
 
+}
+
+// DODAJEMY DO POPRZEDNICH DANYCH
+
+if(imported.length){
+
+mergeRows(imported);
+
+refresh();
+
+$('fileName').textContent=
+'Pliki dodane: '+successful.join(', ');
+
+}
+
+if(failed.length){
+
+alert(
+'Nie udało się odczytać plików:\n'+
+failed.join('\n')
+);
+
+}
+
+if(!imported.length){
+
+alert('Nie udało się zaimportować żadnego pliku.');
+
+}
+
+e.target.value='';
+
 });
 
-// DANE DEMONSTRACYJNE
+// DANE PRZYKŁADOWE
+
 function sample(){
 
 let products=[
@@ -640,6 +705,7 @@ let values=[
 ];
 
 rows=[];
+importedFiles=['DANE PRZYKŁADOWE'];
 
 for(let p=0;p<products.length;p++){
 
@@ -663,11 +729,25 @@ sales:Math.round(values[p][m-1]*factor)
 
 }
 
-$('fileName').textContent='Dane demonstracyjne';
 refresh();
+
+$('fileName').textContent='Załadowano dane demonstracyjne';
+
 }
 
-$('sampleBtn').onclick=sample;
+$('sampleBtn').onclick=()=>{
+
+if(rows.length&&!confirm(
+'Dane przykładowe zastąpią obecnie wgrane dane. Kontynuować?'
+)){
+return;
+}
+
+sample();
+
+};
+
+// SUMOWANIE
 
 function sum(a){
 return a.reduce((x,y)=>x+y,0);
@@ -676,6 +756,8 @@ return a.reduce((x,y)=>x+y,0);
 function destroy(id){
 if(charts[id])charts[id].destroy();
 }
+
+// TWORZENIE WYKRESÓW
 
 function chart(id,type,data,options={}){
 
@@ -705,6 +787,8 @@ y:{beginAtZero:true,grid:{color:'#edf0f5'}}
 
 }
 
+// PODSUMOWANIE LAT
+
 function yearsFrom(data){
 
 let result={};
@@ -714,12 +798,16 @@ result[r.year]=(result[r.year]||0)+r.sales;
 });
 
 return Object.entries(result)
-.map(([year,total])=>({year:Number(year),total}))
+.map(([year,total])=>({
+year:Number(year),
+total
+}))
 .sort((a,b)=>a.year-b.year);
 
 }
 
-// Odświeżanie filtrów
+// ODŚWIEŻANIE FILTRÓW I LICZNIKÓW
+
 function refresh(){
 
 if(!rows.length)return;
@@ -752,26 +840,47 @@ $(id).innerHTML=years.map(y=>
 
 }
 
-$('yearA').value=years.includes(+oldA)?oldA:years[Math.max(0,years.length-2)];
-$('yearB').value=years.includes(+oldB)?oldB:years[years.length-1];
+$('yearA').value=years.includes(+oldA)
+?oldA:years[Math.max(0,years.length-2)];
+
+$('yearB').value=years.includes(+oldB)
+?oldB:years[years.length-1];
 
 if(years.length===1){
 $('yearA').value=years[0];
 $('yearB').value=years[0];
 }
 
+// LICZNIKI
+
+$('importCount').textContent=
+'Zaimportowane pliki: '+importedFiles.length;
+
+$('recordCount').textContent=
+'Rekordy sprzedaży: '+rows.length;
+
+$('productCount').textContent=
+'Produkty: '+products.length;
+
+$('products').textContent=products.length;
+
 draw();
+
 }
 
 // GŁÓWNA ANALIZA
+
 function draw(){
 
 if(!rows.length)return;
 
 let p=$('productFilter').value;
+
 let search=norm($('search').value);
 
-let selectedProduct=p==='ALL'?'ALL':decodeURIComponent(p);
+let selectedProduct=p==='ALL'
+?'ALL'
+:decodeURIComponent(p);
 
 let filtered=rows.filter(r=>
 (selectedProduct==='ALL'||r.product===selectedProduct)&&
@@ -788,7 +897,8 @@ $('total').textContent=fmt(total);
 $('products').textContent=
 new Set(filtered.map(r=>r.product)).size;
 
-// Najlepszy miesiąc
+// NAJLEPSZY MIESIĄC
+
 let monthly=Array(12).fill(0);
 
 filtered.forEach(r=>{
@@ -803,7 +913,8 @@ monthly[best]?months[best]:'—';
 $('bestValue').textContent=
 monthly[best]?fmt(monthly[best])+' szt.':'Brak danych';
 
-// Porównanie dwóch lat
+// PORÓWNANIE LAT
+
 let mA=Array(12).fill(0);
 let mB=Array(12).fill(0);
 
@@ -820,9 +931,9 @@ let totalB=sum(mB);
 let change=totalA?
 ((totalB-totalA)/totalA*100):null;
 
-$('yoy').textContent=change===null?
-'—':
-(change>0?'+':'')+change.toFixed(1)+'%';
+$('yoy').textContent=change===null
+?'—'
+:(change>0?'+':'')+change.toFixed(1)+'%';
 
 $('yoy').style.color=
 change===null?'#17243a':
@@ -831,6 +942,7 @@ change>=0?'#16845c':'#c45252';
 $('yoyLabel').textContent=a+' → '+b;
 
 // WYKRES MIESIĘCZNY
+
 chart('trendChart','line',{
 
 labels:shortMonths,
@@ -860,6 +972,7 @@ tension:0.3
 },{interaction:{mode:'index',intersect:false}});
 
 // WYKRES ROCZNY
+
 let yearly=yearsFrom(filtered);
 
 chart('yearChart','bar',{
@@ -876,6 +989,7 @@ borderRadius:5
 },{plugins:{legend:{display:false}}});
 
 // RANKING TOP 10
+
 let ranking={};
 
 filtered.filter(r=>r.year===b).forEach(r=>{
@@ -907,6 +1021,7 @@ y:{grid:{display:false}}
 });
 
 // TABELA MIESIĘCZNA
+
 $('thA').textContent=a;
 $('thB').textContent=b;
 
@@ -932,13 +1047,16 @@ ${diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)+'%'}
 
 }
 
+// OBSŁUGA FILTRÓW
+
 ['productFilter','yearA','yearB'].forEach(id=>{
 $(id).addEventListener('change',draw);
 });
 
 $('search').addEventListener('input',draw);
 
-// Start
+// URUCHOMIENIE STRONY
+
 sample();
 
 </script>
