@@ -4,321 +4,633 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Magazyn PRO - Analiza sprzedaży</title>
+<title>MAGAZYN PRO - Analiza sprzedaży</title>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
 <style>
-:root {
+:root{
 --navy:#102d68;
 --blue:#2456a6;
---ink:#17243a;
---muted:#758198;
---line:#e7ebf2;
 --bg:#f4f6fa;
+--line:#e7ebf2;
+--muted:#758198;
 --green:#16845c;
 --red:#c45252;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,sans-serif}
-.app{min-height:100vh;display:grid;grid-template-columns:244px 1fr}
-.side{background:white;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:26px}
-.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#2565c8,#12336f);display:grid;place-items:center;color:white;font-size:19px;font-weight:bold}
-.brand b{font-size:16px;display:block}
+body{
+margin:0;
+background:var(--bg);
+color:#17243a;
+font:14px Arial,sans-serif;
+}
+.app{
+min-height:100vh;
+display:grid;
+grid-template-columns:230px 1fr;
+}
+.side{
+background:white;
+border-right:1px solid var(--line);
+padding:23px 15px;
+display:flex;
+flex-direction:column;
+gap:25px;
+}
+.brand{
+display:flex;
+align-items:center;
+gap:11px;
+}
+.logo{
+width:40px;
+height:40px;
+border-radius:11px;
+background:linear-gradient(145deg,#2565c8,#12336f);
+display:grid;
+place-items:center;
+color:white;
+font-size:20px;
+font-weight:bold;
+}
+.brand b{display:block;font-size:16px}
 .brand small{color:var(--muted)}
 .nav{display:grid;gap:7px}
-.nav a{padding:12px 13px;border-radius:10px;color:#58657a;text-decoration:none;font-weight:bold}
-.nav a.active{background:var(--navy);color:white}
-.side-note{margin-top:auto;background:#f5f7fb;border:1px solid var(--line);border-radius:13px;padding:14px;color:#657187;font-size:12px}
-main{padding:30px 35px;min-width:0}
-.top{display:flex;justify-content:space-between;margin-bottom:23px}
-.top h1{font-size:27px;margin:5px 0}
+.nav a{
+padding:13px;
+border-radius:9px;
+text-decoration:none;
+color:#58657a;
+font-weight:bold;
+}
+.nav a.active{
+background:var(--navy);
+color:white;
+}
+.note{
+margin-top:auto;
+background:#f5f7fb;
+border:1px solid var(--line);
+border-radius:12px;
+padding:14px;
+font-size:12px;
+color:#657187;
+}
+main{
+padding:30px;
+min-width:0;
+}
+.top{
+display:flex;
+justify-content:space-between;
+gap:15px;
+margin-bottom:22px;
+}
+h1{font-size:27px;margin:6px 0}
 .sub{color:var(--muted)}
-.status{color:var(--green);background:#f0faf5;padding:8px 12px;border-radius:30px;font-size:12px}
-.upload,.panel,.kpi,.filters,.mapping{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:17px}
-.upload{display:flex;align-items:center;justify-content:space-between;gap:15px}
-.upload b{display:block}
-.upload small{color:var(--muted)}
-.actions{display:flex;gap:9px;flex-wrap:wrap}
-.btn{border:1px solid #dce2ec;border-radius:9px;padding:10px 14px;font-weight:bold;background:white;color:#34435b;cursor:pointer}
-.btn.primary{background:var(--navy);border-color:var(--navy);color:white}
+.status{
+background:#effaf4;
+color:var(--green);
+padding:9px 13px;
+border-radius:25px;
+font-size:12px;
+height:max-content;
+}
+.panel,.upload,.kpi,.filters{
+background:white;
+border:1px solid var(--line);
+border-radius:13px;
+padding:17px;
+}
+.upload{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+margin-bottom:17px;
+}
+.upload small{display:block;color:var(--muted);margin-top:5px}
+button,.btn{
+border:1px solid #dce2ec;
+border-radius:9px;
+padding:11px 15px;
+font-weight:bold;
+background:white;
+color:#34435b;
+cursor:pointer;
+}
+.primary{
+background:var(--navy);
+color:white;
+border-color:var(--navy);
+}
 input[type=file]{display:none}
-.mapping{display:none}
-.mapping.show{display:block}
-.mapping-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
-.field label,.filter label{display:block;font-size:11px;font-weight:bold;color:#69758a;margin-bottom:5px}
-.field select,.filter select,.search{width:100%;border:1px solid #dfe5ee;border-radius:9px;padding:10px;background:white}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:17px}
-.kpi{margin:0;padding:17px}
-.kpi strong{display:block;font-size:25px;margin:10px 0}
+.kpis{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:13px;
+margin-bottom:17px;
+}
+.kpi strong{
+display:block;
+font-size:25px;
+margin:12px 0 5px;
+}
 .kpi small{color:var(--muted)}
-.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
-.filter{min-width:145px;flex:1}
-.filter.searchbox{flex:2}
-.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:17px}
-.bottom-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
-.panel{min-width:0}
-.panel-head{display:flex;justify-content:space-between;margin-bottom:15px}
-.panel h2{font-size:15px;margin:0 0 3px}
-.panel p{font-size:11px;color:var(--muted);margin:0}
-.tag{font-size:10px;font-weight:bold;background:#f2f5fa;padding:5px 8px;border-radius:6px}
-.chart-wrap{height:270px;position:relative}
-.chart-wrap.short{height:230px}
-.table-wrap{overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th{text-align:left;color:#778399;font-size:10px;background:#fafbfd}
-th,td{padding:11px 9px;border-bottom:1px solid #edf0f5;white-space:nowrap}
+.filters{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+align-items:end;
+margin-bottom:17px;
+}
+.filter{flex:1;min-width:140px}
+.filter label{
+display:block;
+font-size:11px;
+font-weight:bold;
+color:var(--muted);
+margin-bottom:6px;
+}
+select,input[type=text]{
+width:100%;
+padding:11px;
+border:1px solid #dfe5ee;
+border-radius:8px;
+background:white;
+}
+.grid{
+display:grid;
+grid-template-columns:1.5fr 1fr;
+gap:15px;
+margin-bottom:17px;
+}
+.bottom{
+display:grid;
+grid-template-columns:1.2fr 1fr;
+gap:15px;
+}
+.panel h2{font-size:15px;margin:0 0 5px}
+.panel p{font-size:11px;color:var(--muted);margin:0 0 15px}
+.chart{height:270px;position:relative}
+.chart.small{height:240px}
+table{
+width:100%;
+border-collapse:collapse;
+font-size:12px;
+}
+th,td{
+padding:10px 7px;
+border-bottom:1px solid #edf0f5;
+text-align:left;
+white-space:nowrap;
+}
+th{color:var(--muted);background:#fafbfd}
 td.num,th.num{text-align:right}
 .positive{color:var(--green);font-weight:bold}
 .negative{color:var(--red);font-weight:bold}
-.foot{text-align:right;color:#8a94a5;font-size:10px;padding:16px}
-@media(max-width:1050px){
-.app{grid-template-columns:205px 1fr}
-.kpis{grid-template-columns:repeat(2,1fr)}
-.grid,.bottom-grid{grid-template-columns:1fr}
+.table-wrap{overflow:auto}
+.foot{
+text-align:right;
+padding:16px;
+font-size:10px;
+color:#8a94a5;
 }
-@media(max-width:700px){
+@media(max-width:1000px){
+.app{grid-template-columns:190px 1fr}
+.kpis{grid-template-columns:repeat(2,1fr)}
+.grid,.bottom{grid-template-columns:1fr}
+}
+@media(max-width:650px){
 .app{display:block}
-.side{padding:12px;gap:8px}
+.side{padding:12px}
 .nav{display:flex;overflow:auto}
 .nav a:not(.active){display:none}
-.side-note{display:none}
-main{padding:18px 12px}
+.note{display:none}
+main{padding:14px}
 .top h1{font-size:22px}
 .status{display:none}
 .upload{align-items:flex-start;flex-direction:column}
-.mapping-grid{grid-template-columns:repeat(2,1fr)}
-.kpis{gap:9px}
+.kpis{grid-template-columns:repeat(2,1fr);gap:8px}
 .kpi{padding:12px}
-.kpi strong{font-size:21px}
-.chart-wrap{height:240px}
+.kpi strong{font-size:20px}
+.chart{height:240px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <aside class="side">
 <div class="brand">
 <div class="logo">M</div>
-<div><b>Magazyn PRO</b><small>Panel analityczny</small></div>
+<div>
+<b>MAGAZYN PRO</b>
+<small>Panel analityczny</small>
 </div>
+</div>
+
 <nav class="nav">
-<a href="#" class="active">▥ Analiza sprzedaży</a>
-<a href="#wykresy">▤ Wykresy produktów</a>
+<a class="active" href="#">▥ Analiza sprzedaży</a>
+<a href="#wykresy">▤ Wykresy</a>
 <a href="#porownanie">⇄ Porównanie lat</a>
 <a href="#tabela">▦ Zestawienie</a>
 </nav>
-<div class="side-note">
+
+<div class="note">
 <b>Twoje dane, Twoja kontrola</b>
-Plik jest analizowany lokalnie w przeglądarce.
-Nie wysyłamy go na serwer.
+Excel analizowany jest lokalnie w przeglądarce.
 </div>
 </aside>
+
 <main>
+
 <div class="top">
 <div>
-<div style="font-size:10px;letter-spacing:1.5px;font-weight:bold;color:#7a879b">MAGAZYN · RAPORTY · SPRZEDAŻ</div>
+<div style="font-size:10px;letter-spacing:1.5px;color:#758198">
+MAGAZYN · RAPORTY · SPRZEDAŻ
+</div>
 <h1>Analiza sprzedaży</h1>
-<p class="sub">Sprawdzaj trendy produktów i porównuj wyniki miesiąc do miesiąca oraz rok do roku.</p>
+<p class="sub">
+Porównuj produkty, miesiące i lata.
+</p>
 </div>
 <div class="status">● Gotowy do analizy</div>
 </div>
 
 <section class="upload">
 <div>
-<b>⇧ Wgraj raport sprzedaży</b>
-<small id="fileName">Excel (.xlsx, .xls) lub CSV · wybierz plik z komputera</small>
+<b>⇧ Wgraj raport sprzedaży Excel</b>
+<small id="fileName">
+Obsługiwany układ: kod | nazwa | 01.2026 | 02.2026 | ...
+</small>
 </div>
-<div class="actions">
-<button class="btn" id="sampleBtn">Zobacz przykładowe dane</button>
-<label class="btn primary" for="fileInput">＋ Wybierz Excel</label>
-<input id="fileInput" type="file" accept=".xlsx,.xls,.csv">
-</div>
-</section>
-
-<section class="mapping" id="mapping">
-<b>Przypisz kolumny z Twojego pliku</b>
-<p style="font-size:11px;color:#7a879b">Sprawdź, czy pola zostały rozpoznane prawidłowo.</p>
-<div class="mapping-grid">
-<div class="field"><label>Produkt</label><select id="colProduct"></select></div>
-<div class="field"><label>Rok</label><select id="colYear"></select></div>
-<div class="field"><label>Miesiąc</label><select id="colMonth"></select></div>
-<div class="field"><label>Sprzedaż / ilość</label><select id="colSales"></select></div>
-</div>
-<div style="text-align:right;margin-top:12px">
-<button class="btn primary" id="applyMap">Przelicz dane</button>
+<div>
+<button id="sampleBtn">Dane przykładowe</button>
+<label class="btn primary" for="fileInput">
+＋ Wybierz Excel
+</label>
+<input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
 </div>
 </section>
 
 <section class="kpis">
 <div class="kpi">
-<div>Sprzedaż łącznie</div>
+Sprzedaż łącznie
 <strong id="total">—</strong>
-<small>W wybranym zakresie danych</small>
+<small>Sprzedane sztuki</small>
 </div>
 <div class="kpi">
-<div>Liczba produktów</div>
+Liczba produktów
 <strong id="products">—</strong>
-<small>Unikalne pozycje w raporcie</small>
+<small>Unikalne produkty</small>
 </div>
 <div class="kpi">
-<div>Najlepszy miesiąc</div>
+Najlepszy miesiąc
 <strong id="bestMonth">—</strong>
 <small id="bestValue">Najwyższa sprzedaż</small>
 </div>
 <div class="kpi">
-<div>Zmiana rok do roku</div>
+Zmiana rok do roku
 <strong id="yoy">—</strong>
-<small id="yoyLabel">Dwa ostatnie dostępne lata</small>
+<small id="yoyLabel">Porównanie lat</small>
 </div>
 </section>
 
 <section class="filters">
+
 <div class="filter">
-<label>Produkt</label>
-<select id="productFilter"><option value="__all">Wszystkie produkty</option></select>
+<label>Wybierz produkt</label>
+<select id="productFilter">
+<option value="ALL">Wszystkie produkty</option>
+</select>
 </div>
+
 <div class="filter">
 <label>Rok bazowy</label>
 <select id="yearA"></select>
 </div>
+
 <div class="filter">
 <label>Porównaj z rokiem</label>
 <select id="yearB"></select>
 </div>
-<div class="filter searchbox">
+
+<div class="filter">
 <label>Szukaj produktu</label>
-<input class="search" id="search" placeholder="Wpisz nazwę produktu…">
+<input type="text" id="search" placeholder="Nazwa lub kod...">
 </div>
+
 </section>
 
 <div class="grid" id="wykresy">
+
 <section class="panel">
-<div class="panel-head">
-<div><h2>Sprzedaż miesiąc po miesiącu</h2><p id="trendCaption">Porównanie produktu w dwóch latach</p></div>
-<span class="tag">TREND</span>
+<h2>Sprzedaż miesiąc po miesiącu</h2>
+<p>Porównanie dwóch lat dla wybranego produktu</p>
+<div class="chart">
+<canvas id="trendChart"></canvas>
 </div>
-<div class="chart-wrap" id="trendHolder"><canvas id="trendChart"></canvas></div>
 </section>
+
 <section class="panel" id="porownanie">
-<div class="panel-head">
-<div><h2>Porównanie lat</h2><p>Łączna sprzedaż w kolejnych latach</p></div>
-<span class="tag">ROK DO ROKU</span>
+<h2>Sprzedaż roczna</h2>
+<p>Porównanie wszystkich dostępnych lat</p>
+<div class="chart">
+<canvas id="yearChart"></canvas>
 </div>
-<div class="chart-wrap" id="yearHolder"><canvas id="yearChart"></canvas></div>
 </section>
+
 </div>
 
-<div class="bottom-grid">
+<div class="bottom">
+
 <section class="panel">
-<div class="panel-head">
-<div><h2>Produkty — ranking sprzedaży</h2><p>Najlepiej sprzedające się pozycje</p></div>
-<span class="tag">TOP 10</span>
+<h2>Ranking produktów TOP 10</h2>
+<p>Najlepiej sprzedające się produkty</p>
+<div class="chart small">
+<canvas id="rankChart"></canvas>
 </div>
-<div class="chart-wrap short" id="rankHolder"><canvas id="rankChart"></canvas></div>
 </section>
+
 <section class="panel" id="tabela">
-<div class="panel-head">
-<div><h2>Porównanie miesięczne</h2><p>Różnica pomiędzy wybranymi latami</p></div>
-<span class="tag">SZCZEGÓŁY</span>
-</div>
+<h2>Porównanie miesięczne</h2>
+<p>Różnica sprzedaży rok do roku</p>
 <div class="table-wrap">
 <table>
-<thead><tr><th>Miesiąc</th><th class="num" id="thA">Rok A</th><th class="num" id="thB">Rok B</th><th class="num">Zmiana</th></tr></thead>
+<thead>
+<tr>
+<th>Miesiąc</th>
+<th class="num" id="thA">Rok A</th>
+<th class="num" id="thB">Rok B</th>
+<th class="num">Zmiana</th>
+</tr>
+</thead>
 <tbody id="monthTable"></tbody>
 </table>
 </div>
 </section>
+
 </div>
+
 <div class="foot">MAGAZYN PRO · ANALITYKA SPRZEDAŻY</div>
 </main>
 </div>
 
 <script>
-const months=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
-const shortMonths=['Sty','Lut','Mar','Kwi','Maj','Cze','Lip','Sie','Wrz','Paź','Lis','Gru'];
-let rows=[],charts={};
+const months=[
+'Styczeń','Luty','Marzec','Kwiecień',
+'Maj','Czerwiec','Lipiec','Sierpień',
+'Wrzesień','Październik','Listopad','Grudzień'
+];
+
+const shortMonths=[
+'Sty','Lut','Mar','Kwi','Maj','Cze',
+'Lip','Sie','Wrz','Paź','Lis','Gru'
+];
+
+let rows=[];
+let charts={};
+
 const $=id=>document.getElementById(id);
-const fmt=n=>Number(n||0).toLocaleString('pl-PL',{maximumFractionDigits:2});
-const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 
-function monthNum(v){
-if(v instanceof Date)return v.getMonth()+1;
-if(typeof v==='number'&&v>=1&&v<=12)return Math.round(v);
-let s=norm(v);
-let names=['styczen','luty','marzec','kwiecien','maj','czerwiec','lipiec','sierpien','wrzesien','pazdziernik','listopad','grudzien'];
-let i=names.findIndex(x=>s.includes(x)||s===x.slice(0,3));
-if(i>=0)return i+1;
-let n=parseInt(v);
-return n>=1&&n<=12?n:0;
+function norm(v){
+return String(v??'')
+.toLowerCase()
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.replace(/[^a-z0-9]/g,'');
 }
-function guess(headers,terms){
-return headers.findIndex(h=>terms.some(t=>norm(h).includes(t)));
-}
-function setSelect(id,headers,selected){
-$(id).innerHTML=headers.map((h,i)=>`<option value="${i}" ${i===selected?'selected':''}>${String(h)}</option>`).join('');
-}
-function showMapping(headers,aoa){
-let p=guess(headers,['produkt','nazwa','towar','product','item']);
-let y=guess(headers,['rok','year']);
-let m=guess(headers,['miesiac','month','data']);
-let s=guess(headers,['sprzedaz','ilosc','sztuk','quantity','sales','wartosc']);
-setSelect('colProduct',headers,p<0?0:p);
-setSelect('colYear',headers,y<0?1:y);
-setSelect('colMonth',headers,m<0?2:m);
-setSelect('colSales',headers,s<0?3:s);
-$('mapping').classList.add('show');
-$('mapping').dataset.headers=JSON.stringify(headers);
-$('mapping').dataset.rows=JSON.stringify(aoa);
-}
-function parseRows(aoa){
-let headers=aoa[0].map((x,i)=>String(x??`Kolumna ${i+1}`));
-showMapping(headers,aoa.slice(1));
-applyMapping();
-}
-function applyMapping(){
-let data=JSON.parse($('mapping').dataset.rows||'[]');
-let pi=+$('colProduct').value,yi=+$('colYear').value;
-let mi=+$('colMonth').value,si=+$('colSales').value;
-let parsed=[];
-for(let r of data){
-let product=String(r[pi]??'').trim();
-let year=Number(r[yi]);
-let month=monthNum(r[mi]);
-let sales=Number(String(r[si]??'').replace(/\s/g,'').replace(',','.'));
-if(product&&Number.isFinite(year)&&year>1900&&month&&Number.isFinite(sales)){
-parsed.push({product,year,month,sales});
-}
-}
-if(!parsed.length){
-alert('Nie udało się odczytać danych. Wymagane są kolumny: produkt, rok, miesiąc i sprzedaż.');
-return;
-}
-rows=parsed;
-$('mapping').classList.remove('show');
-refresh();
-}
-$('applyMap').onclick=applyMapping;
 
-$('fileInput').addEventListener('change',async e=>{
-let f=e.target.files[0];
-if(!f)return;
-$('fileName').textContent=f.name;
-try{
-let data=await f.arrayBuffer();
-let wb=XLSX.read(data);
-let ws=wb.Sheets[wb.SheetNames[0]];
-let aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-if(aoa.length<2)throw Error('Brak danych');
-parseRows(aoa);
-}catch(err){
-alert('Nie udało się otworzyć pliku. Sprawdź format Excel lub CSV.');
+function fmt(n){
+return Number(n||0).toLocaleString('pl-PL',{
+maximumFractionDigits:2
+});
 }
+
+// Odczytywanie nagłówków miesięcy:
+// 01.2026, 02.2026, 2026-01, daty Excela itd.
+function parseMonth(v){
+
+if(v instanceof Date){
+return {month:v.getMonth()+1,year:v.getFullYear()};
+}
+
+if(typeof v==='number'){
+
+if(v>=1&&v<=12&&Number.isInteger(v)){
+return {month:v,year:null};
+}
+
+if(window.XLSX&&v>20000&&v<80000){
+let d=XLSX.SSF.parse_date_code(v);
+if(d&&d.m&&d.y){
+return {month:d.m,year:d.y};
+}
+}
+}
+
+let s=String(v??'').trim();
+
+let m=s.match(/^(\d{1,2})[./-](\d{4})$/);
+if(m&&+m[1]>=1&&+m[1]<=12){
+return {month:+m[1],year:+m[2]};
+}
+
+m=s.match(/^(\d{4})[./-](\d{1,2})$/);
+if(m&&+m[2]>=1&&+m[2]<=12){
+return {month:+m[2],year:+m[1]};
+}
+
+let names=[
+'styczen','luty','marzec','kwiecien',
+'maj','czerwiec','lipiec','sierpien',
+'wrzesien','pazdziernik','listopad','grudzien'
+];
+
+let n=norm(s);
+let i=names.findIndex(x=>n===x||n===x.slice(0,3));
+
+if(i>=0)return {month:i+1,year:null};
+
+return null;
+}
+
+// Odczytywanie ilości ze sprzedaży
+function numberValue(v){
+
+if(typeof v==='number'){
+return Number.isFinite(v)?v:null;
+}
+
+let s=String(v??'')
+.replace(/[\s\u00a0]/g,'')
+.replace(',','.');
+
+if(!s||s==='-'||s==='—')return null;
+
+let n=Number(s);
+return Number.isFinite(n)?n:null;
+}
+
+// IMPORT EXCEL
+function importExcel(aoa){
+
+let headerIndex=-1;
+let monthColumns=[];
+
+// Szukamy w pierwszych 30 wierszach nagłówków miesięcy
+for(let ri=0;ri<Math.min(aoa.length,30);ri++){
+
+let found=[];
+
+(aoa[ri]||[]).forEach((v,ci)=>{
+
+let parsed=parseMonth(v);
+
+if(parsed&&parsed.year){
+found.push({
+col:ci,
+month:parsed.month,
+year:parsed.year
+});
+}
+
 });
 
+if(found.length>=2){
+headerIndex=ri;
+monthColumns=found;
+break;
+}
+
+}
+
+// FORMAT SZEROKI:
+// KOD | NAZWA PRODUKTU | 01.2026 | 02.2026 | ...
+if(headerIndex>=0){
+
+let header=aoa[headerIndex]||[];
+
+let productCol=header.findIndex(v=>
+['nazwa','produkt','towar','product','name']
+.some(t=>norm(v).includes(t))
+);
+
+let codeCol=header.findIndex(v=>
+['kod','code','symbol','indeks']
+.some(t=>norm(v).includes(t))
+);
+
+// Domyślnie A = kod, B = nazwa
+if(productCol<0)productCol=1;
+if(codeCol<0)codeCol=0;
+
+let parsedRows=[];
+
+for(let ri=headerIndex+1;ri<aoa.length;ri++){
+
+let row=aoa[ri]||[];
+
+let name=String(row[productCol]??'').trim();
+let code=String(row[codeCol]??'').trim();
+
+if(!name)continue;
+
+for(let mc of monthColumns){
+
+let sales=numberValue(row[mc.col]);
+
+if(sales!==null){
+
+parsedRows.push({
+product:name,
+code:code,
+year:mc.year,
+month:mc.month,
+sales:sales
+});
+
+}
+
+}
+
+}
+
+if(parsedRows.length){
+
+rows=parsedRows;
+
+refresh();
+
+return true;
+}
+
+}
+
+alert(
+'Nie udało się rozpoznać układu miesięcy. Sprawdź nagłówki i dane w pierwszym arkuszu Excela.'
+);
+
+return false;
+}
+
+// Wczytywanie pliku
+$('fileInput').addEventListener('change',async e=>{
+
+let file=e.target.files[0];
+if(!file)return;
+
+$('fileName').textContent=file.name;
+
+try{
+
+let data=await file.arrayBuffer();
+
+let wb=XLSX.read(data,{
+cellDates:true
+});
+
+let ws=wb.Sheets[wb.SheetNames[0]];
+
+let aoa=XLSX.utils.sheet_to_json(ws,{
+header:1,
+defval:'',
+raw:true
+});
+
+if(aoa.length<2){
+throw new Error('Brak danych');
+}
+
+importExcel(aoa);
+
+}catch(err){
+
+console.error(err);
+
+alert('Błąd odczytu pliku. Sprawdź, czy plik jest prawidłowym Excelem.');
+
+}
+
+});
+
+// DANE DEMONSTRACYJNE
 function sample(){
-let products=['Szampon 500 ml','Body Wash','Argi 1L','Fabx 2L','Body Lotion','Vitamin C'];
-let vals=[
+
+let products=[
+'ALOE SOWA BALSAM',
+'BODY WASH',
+'ARGI 1L',
+'FABX',
+'BODY LOTION',
+'VITAMIN C'
+];
+
+let values=[
 [120,132,145,138,160,172,166,181,190,205,198,220],
 [80,75,90,95,100,110,108,115,120,125,130,142],
 [40,45,43,50,54,60,65,68,72,78,82,88],
@@ -326,123 +638,309 @@ let vals=[
 [55,60,58,65,70,72,80,85,90,95,100,108],
 [30,35,38,40,45,50,48,55,60,65,70,76]
 ];
+
 rows=[];
+
 for(let p=0;p<products.length;p++){
+
 for(let y of [2024,2025,2026]){
+
 for(let m=1;m<=12;m++){
-let factor=y===2024?.78:y===2025?1:1.13;
-rows.push({product:products[p],year:y,month:m,sales:Math.round(vals[p][m-1]*factor)});
+
+let factor=y===2024?0.78:y===2025?1:1.13;
+
+rows.push({
+product:products[p],
+code:String(p+1).padStart(3,'0'),
+year:y,
+month:m,
+sales:Math.round(values[p][m-1]*factor)
+});
+
 }
+
 }
+
 }
-$('fileName').textContent='Dane demonstracyjne · przykładowy raport';
+
+$('fileName').textContent='Dane demonstracyjne';
 refresh();
 }
+
 $('sampleBtn').onclick=sample;
 
-function sum(arr){return arr.reduce((a,b)=>a+b,0)}
-function destroy(id){if(charts[id])charts[id].destroy()}
-function baseOptions(){
-return{
-responsive:true,maintainAspectRatio:false,
-plugins:{legend:{labels:{usePointStyle:true,boxWidth:7,font:{size:10}}}},
-scales:{
-x:{grid:{display:false},ticks:{color:'#8792a5',font:{size:10}}},
-y:{beginAtZero:true,grid:{color:'#eef1f5'},ticks:{color:'#8792a5',font:{size:10}}}
+function sum(a){
+return a.reduce((x,y)=>x+y,0);
 }
-};
+
+function destroy(id){
+if(charts[id])charts[id].destroy();
 }
-function chart(id,type,data,options){
+
+function chart(id,type,data,options={}){
+
 destroy(id);
-charts[id]=new Chart($(id),{type,data,options});
+
+charts[id]=new Chart($(id),{
+type,
+data,
+options:{
+responsive:true,
+maintainAspectRatio:false,
+plugins:{
+legend:{
+labels:{
+usePointStyle:true,
+boxWidth:8
 }
+}
+},
+scales:{
+x:{grid:{display:false}},
+y:{beginAtZero:true,grid:{color:'#edf0f5'}}
+},
+...options
+}
+});
+
+}
+
 function yearsFrom(data){
-let obj={};
-data.forEach(r=>obj[r.year]=(obj[r.year]||0)+r.sales);
-return Object.entries(obj).map(([year,total])=>({year,total})).sort((x,y)=>x.year-y.year);
+
+let result={};
+
+data.forEach(r=>{
+result[r.year]=(result[r.year]||0)+r.sales;
+});
+
+return Object.entries(result)
+.map(([year,total])=>({year:Number(year),total}))
+.sort((a,b)=>a.year-b.year);
+
 }
+
+// Odświeżanie filtrów
 function refresh(){
+
 if(!rows.length)return;
-let years=[...new Set(rows.map(r=>r.year))].sort((a,b)=>a-b);
-let products=[...new Set(rows.map(r=>r.product))].sort();
+
+let years=[...new Set(rows.map(r=>r.year))]
+.sort((a,b)=>a-b);
+
+let products=[...new Set(rows.map(r=>r.product))]
+.sort();
+
 let oldP=$('productFilter').value;
-let oldA=$('yearA').value,oldB=$('yearB').value;
-$('productFilter').innerHTML='<option value="__all">Wszystkie produkty</option>'+
-products.map(p=>`<option>${p.replaceAll('&','&amp;').replaceAll('<','&lt;')}</option>`).join('');
-if(products.includes(oldP))$('productFilter').value=oldP;
-for(let id of ['yearA','yearB']){
-$(id).innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
+let oldA=$('yearA').value;
+let oldB=$('yearB').value;
+
+$('productFilter').innerHTML=
+'<option value="ALL">Wszystkie produkty</option>'+
+products.map(p=>
+`<option value="${encodeURIComponent(p)}">${p}</option>`
+).join('');
+
+if(oldP==='ALL'||products.includes(decodeURIComponent(oldP))){
+$('productFilter').value=oldP;
 }
+
+for(let id of ['yearA','yearB']){
+
+$(id).innerHTML=years.map(y=>
+`<option value="${y}">${y}</option>`
+).join('');
+
+}
+
 $('yearA').value=years.includes(+oldA)?oldA:years[Math.max(0,years.length-2)];
 $('yearB').value=years.includes(+oldB)?oldB:years[years.length-1];
-if(years.length===1)$('yearA').value=$('yearB').value=years[0];
+
+if(years.length===1){
+$('yearA').value=years[0];
+$('yearB').value=years[0];
+}
+
 draw();
 }
+
+// GŁÓWNA ANALIZA
 function draw(){
+
 if(!rows.length)return;
+
 let p=$('productFilter').value;
 let search=norm($('search').value);
-let filtered=rows.filter(r=>(p==='__all'||r.product===p)&&(!search||norm(r.product).includes(search)));
-let a=+$('yearA').value,b=+$('yearB').value;
-let allTotal=sum(filtered.map(r=>r.sales));
-let prods=new Set(filtered.map(r=>r.product));
-$('total').textContent=fmt(allTotal);
-$('products').textContent=prods.size;
+
+let selectedProduct=p==='ALL'?'ALL':decodeURIComponent(p);
+
+let filtered=rows.filter(r=>
+(selectedProduct==='ALL'||r.product===selectedProduct)&&
+(!search||norm(r.product+' '+r.code).includes(search))
+);
+
+let a=+$('yearA').value;
+let b=+$('yearB').value;
+
+let total=sum(filtered.map(r=>r.sales));
+
+$('total').textContent=fmt(total);
+
+$('products').textContent=
+new Set(filtered.map(r=>r.product)).size;
+
+// Najlepszy miesiąc
 let monthly=Array(12).fill(0);
-filtered.forEach(r=>monthly[r.month-1]+=r.sales);
-let bm=monthly.indexOf(Math.max(...monthly));
-$('bestMonth').textContent=monthly[bm]?months[bm].slice(0,3):'—';
-$('bestValue').textContent=monthly[bm]?fmt(monthly[bm])+' szt.':'Brak danych';
-let totalA=sum(filtered.filter(r=>r.year===a).map(r=>r.sales));
-let totalB=sum(filtered.filter(r=>r.year===b).map(r=>r.sales));
-let change=totalA?((totalB-totalA)/totalA*100):null;
-$('yoy').textContent=change===null?'—':(change>0?'+':'')+change.toFixed(1).replace('.',',')+'%';
-$('yoy').style.color=change===null?'':change>=0?'#16845c':'#c45252';
-$('yoyLabel').textContent=`${a} → ${b}`;
-let mA=Array(12).fill(0),mB=Array(12).fill(0);
+
 filtered.forEach(r=>{
+monthly[r.month-1]+=r.sales;
+});
+
+let best=monthly.indexOf(Math.max(...monthly));
+
+$('bestMonth').textContent=
+monthly[best]?months[best]:'—';
+
+$('bestValue').textContent=
+monthly[best]?fmt(monthly[best])+' szt.':'Brak danych';
+
+// Porównanie dwóch lat
+let mA=Array(12).fill(0);
+let mB=Array(12).fill(0);
+
+filtered.forEach(r=>{
+
 if(r.year===a)mA[r.month-1]+=r.sales;
 if(r.year===b)mB[r.month-1]+=r.sales;
+
 });
-$('trendCaption').textContent=(p==='__all'?'Wszystkie produkty':p)+` · ${a} vs ${b}`;
-if(!filtered.length)return;
+
+let totalA=sum(mA);
+let totalB=sum(mB);
+
+let change=totalA?
+((totalB-totalA)/totalA*100):null;
+
+$('yoy').textContent=change===null?
+'—':
+(change>0?'+':'')+change.toFixed(1)+'%';
+
+$('yoy').style.color=
+change===null?'#17243a':
+change>=0?'#16845c':'#c45252';
+
+$('yoyLabel').textContent=a+' → '+b;
+
+// WYKRES MIESIĘCZNY
 chart('trendChart','line',{
+
 labels:shortMonths,
+
 datasets:[
-{label:String(a),data:mA,borderColor:'#2858a2',backgroundColor:'#2858a21c',fill:true,tension:.32,pointRadius:3},
-{label:String(b),data:mB,borderColor:'#e09a43',backgroundColor:'#e09a4318',fill:true,tension:.32,pointRadius:3}
+
+{
+label:String(a),
+data:mA,
+borderColor:'#2858a2',
+backgroundColor:'#2858a21c',
+fill:true,
+tension:0.3
+},
+
+{
+label:String(b),
+data:mB,
+borderColor:'#e09a43',
+backgroundColor:'#e09a4318',
+fill:true,
+tension:0.3
+}
+
 ]
-},{...baseOptions(),interaction:{mode:'index',intersect:false}});
+
+},{interaction:{mode:'index',intersect:false}});
+
+// WYKRES ROCZNY
 let yearly=yearsFrom(filtered);
+
 chart('yearChart','bar',{
+
 labels:yearly.map(x=>x.year),
-datasets:[{label:'Sprzedaż',data:yearly.map(x=>x.total),backgroundColor:'#315da6',borderRadius:5,maxBarThickness:32}]
-},{...baseOptions(),plugins:{legend:{display:false}}});
-let rank={};
-filtered.filter(r=>r.year===b).forEach(r=>rank[r.product]=(rank[r.product]||0)+r.sales);
-let top=Object.entries(rank).sort((x,y)=>y[1]-x[1]).slice(0,10).reverse();
+
+datasets:[{
+label:'Sprzedaż',
+data:yearly.map(x=>x.total),
+backgroundColor:'#315da6',
+borderRadius:5
+}]
+
+},{plugins:{legend:{display:false}}});
+
+// RANKING TOP 10
+let ranking={};
+
+filtered.filter(r=>r.year===b).forEach(r=>{
+ranking[r.product]=(ranking[r.product]||0)+r.sales;
+});
+
+let top=Object.entries(ranking)
+.sort((x,y)=>y[1]-x[1])
+.slice(0,10)
+.reverse();
+
 chart('rankChart','bar',{
+
 labels:top.map(x=>x[0]),
-datasets:[{data:top.map(x=>x[1]),backgroundColor:'#6f91c7',borderRadius:4,maxBarThickness:17}]
-},{...baseOptions(),indexAxis:'y',plugins:{legend:{display:false}},scales:{
-x:{beginAtZero:true,grid:{color:'#eef1f5'},ticks:{font:{size:9}}},
-y:{grid:{display:false},ticks:{font:{size:9}}}
-}});
+
+datasets:[{
+data:top.map(x=>x[1]),
+backgroundColor:'#6f91c7',
+borderRadius:4
+}]
+
+},{
+indexAxis:'y',
+plugins:{legend:{display:false}},
+scales:{
+x:{beginAtZero:true},
+y:{grid:{display:false}}
+}
+});
+
+// TABELA MIESIĘCZNA
 $('thA').textContent=a;
 $('thB').textContent=b;
+
 $('monthTable').innerHTML=months.map((m,i)=>{
-let diff=mA[i]?((mB[i]-mA[i])/mA[i]*100):null;
-return `<tr>
+
+let diff=mA[i]?
+((mB[i]-mA[i])/mA[i]*100):null;
+
+let cls=diff===null?'':diff>=0?'positive':'negative';
+
+return `
+<tr>
 <td>${m}</td>
 <td class="num">${fmt(mA[i])}</td>
 <td class="num">${fmt(mB[i])}</td>
-<td class="num ${diff===null?'':diff>=0?'positive':'negative'}">${diff===null?'—':(diff>0?'+':'')+diff.toFixed(1).replace('.',',')+'%'}</td>
-</tr>`;
+<td class="num ${cls}">
+${diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)+'%'}
+</td>
+</tr>
+`;
+
 }).join('');
+
 }
-['productFilter','yearA','yearB'].forEach(id=>$(id).addEventListener('change',draw));
+
+['productFilter','yearA','yearB'].forEach(id=>{
+$(id).addEventListener('change',draw);
+});
+
 $('search').addEventListener('input',draw);
+
+// Start
 sample();
+
 </script>
 </body>
 </html>
