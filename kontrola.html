@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrola wejściowa produktów</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:15px;
+  font-family:Arial,sans-serif;
+  color:#222;
+  background:#e9e9e9;
+}
+.container {
+  max-width:1600px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border:1px solid #aaa;
+}
+.header {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  border:2px solid #333;
+  margin-bottom:15px;
+}
+.header div {
+  padding:15px;
+  border-right:1px solid #333;
+}
+.header div:last-child {border:0}
+.header input {width:100%;margin-top:7px}
+h2 {
+  text-align:center;
+  font-size:19px;
+  margin:20px 0;
+}
+input {
+  font-size:14px;
+  padding:8px;
+  border:1px solid #aaa;
+  border-radius:3px;
+  min-width:0;
+}
+input:focus {
+  outline:2px solid #4778bd;
+  border-color:#4778bd;
+}
+.table-wrap {overflow-x:auto}
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:1150px;
+  font-size:13px;
+}
+th,td {
+  border:1px solid #333;
+  padding:5px;
+  text-align:center;
+}
+th {
+  background:#e6e6e6;
+  font-weight:bold;
+}
+td input {
+  width:100%;
+  border:0;
+  background:transparent;
+  padding:8px 4px;
+  border-radius:0;
+}
+td input:focus {background:white}
+td.desc input {min-width:180px;text-align:left}
+td.code input {min-width:85px}
+td.batch input {min-width:85px}
+td.date input {min-width:95px}
+td.number input {min-width:65px}
+td.signature input {min-width:115px}
+td.compare {
+  min-width:115px;
+}
+td.compare input {
+  display:block;
+  text-align:center;
+  border-bottom:1px dashed #aaa;
+}
+td.compare small {
+  display:block;
+  color:#666;
+  font-size:10px;
+  padding-top:3px;
+}
+tr.good {background:#d8f2dc}
+tr.bad {background:#ffd9d9}
+tr.pending {background:#fff}
+tr.good td {border-color:#75b783}
+tr.bad td {border-color:#e18a8a}
+.status {
+  font-size:11px;
+  font-weight:bold;
+}
+button {
+  padding:11px 16px;
+  border:0;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:5px 3px;
+}
+.add {background:#2868a8;color:white}
+.print {background:#25834b;color:white}
+.export {background:#555;color:white}
+.clear {background:#b52d2d;color:white}
+.delete {
+  background:#b52d2d;
+  color:white;
+  padding:7px 10px;
+}
+.controls {
+  margin:15px 0;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px;
+}
+.info {
+  margin:15px 0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  font-size:13px;
+}
+.info span {padding:8px 12px;border-radius:4px}
+.green {background:#d8f2dc}
+.red {background:#ffd9d9}
+.grey {background:#eee}
+.footer {
+  margin-top:20px;
+  text-align:right;
+  font-size:12px;
+}
+@media(max-width:700px) {
+  body {padding:5px}
+  .container {padding:8px}
+  .header {grid-template-columns:1fr}
+  .header div {
+    border-right:0;
+    border-bottom:1px solid #333;
+  }
+  h2 {font-size:16px}
+  button {padding:12px 10px}
+}
+@media print {
+  body {background:white;padding:0}
+  .container {border:0;padding:0}
+  .controls,.delete,.info {display:none!important}
+  input {border:0!important}
+  table {font-size:10px;min-width:0}
+  th,td {padding:4px}
+  .table-wrap {overflow:visible}
+  tr.good,tr.bad {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div>
+    <b>DOSTAWCA</b>
+    <input placeholder="Nazwa dostawcy">
+    <input placeholder="Adres dostawcy">
+  </div>
+  <div>
+    <b>ODBIORCA</b>
+    <p><b>Forever Living Products Poland Sp. z o.o.</b></p>
+    <p>Aleje Jerozolimskie 92 | 00-807 Warszawa</p>
+    <p>Magazyn: ul. Nowa 3</p>
+  </div>
+  <div>
+    <b>DOKUMENT DOSTAWY</b>
+    <input placeholder="Numer dokumentu">
+    <input type="date" title="Data dostawy">
+  </div>
+</div>
+
+<h2>Kontrola wejściowa wyrobów gotowych</h2>
+
+<div style="margin-bottom:15px">
+  <b>Numer dokumentu:</b>
+  <input placeholder="GM-03-01">
+  <b>Data kontroli:</b>
+  <input type="date">
+</div>
+
+<div class="info">
+  <span class="green">ZIELONY – wszystko zgodne</span>
+  <span class="red">CZERWONY – niezgodność</span>
+  <span class="grey">SZARY – oczekuje na kontrolę</span>
+</div>
+
+<div class="controls">
+  <button class="add" onclick="addRow()">+ Dodaj produkt</button>
+  <button class="print" onclick="window.print()">Drukuj dokument</button>
+  <button class="export" onclick="exportCSV()">Eksportuj CSV</button>
+  <button class="clear" onclick="clearData()">Wyczyść wszystko</button>
+</div>
+
+<div class="table-wrap">
+<table id="products">
+<thead>
+<tr>
+  <th>KOD</th>
+  <th>PARTIA</th>
+  <th>DATA</th>
+  <th>OPIS</th>
+  <th>SZTUKI</th>
+  <th>KARTONY / KONTROLA</th>
+  <th>SYGNATURA FD / KONTROLA</th>
+  <th>SYGNATURA PL</th>
+  <th>STATUS</th>
+  <th></th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+
+<div class="footer">
+  Kontrola jakości – Forever Living Products Poland
+</div>
+</div>
+
+<script>
+const storageKey = "forever_kontrola_v1";
+
+function addRow(data = {}) {
+  const tr = document.createElement("tr");
+  tr.className = "pending";
+
+  const fields = [
+    ["code","Kod","code"],
+    ["batch","Partia","batch"],
+    ["date","Data","date"],
+    ["desc","Opis","desc"],
+    ["pieces","Sztuki","number"],
+    ["cartonsExpected","Kartony oczekiwane","number"],
+    ["fdExpected","FD oczekiwana","signature"],
+    ["pl","Sygnatura PL","signature"]
+  ];
+
+  fields.forEach((f,i) => {
+    const td = document.createElement("td");
+    td.className = f[2];
+
+    const input = document.createElement("input");
+    input.dataset.field = f[0];
+    input.placeholder = f[1];
+
+    if(f[0] === "date") input.type = "text";
+    if(["pieces","cartonsExpected"].includes(f[0]))
+      input.type = "number";
+
+    input.value = data[f[0]] ?? "";
+    td.appendChild(input);
+
+    if(f[0] === "cartonsExpected") {
+      const actual = document.createElement("input");
+      actual.dataset.field = "cartonsActual";
+      actual.type = "number";
+      actual.placeholder = "Wpisz otrzymane";
+      actual.value = data.cartonsActual ?? "";
+      td.appendChild(actual);
+      const small = document.createElement("small");
+      small.textContent = "Powyżej: oczekiwane | poniżej: otrzymane";
+      td.appendChild(small);
+    }
+
+    if(f[0] === "fdExpected") {
+      const actual = document.createElement("input");
+      actual.dataset.field = "fdActual";
+      actual.placeholder = "Wpisz aktualną FD";
+      actual.value = data.fdActual ?? "";
+      td.appendChild(actual);
+      const small = document.createElement("small");
+      small.textContent = "Powyżej: oryginalna | poniżej: aktualna";
+      td.appendChild(small);
+    }
+
+    tr.appendChild(td);
+  });
+
+  const status = document.createElement("td");
+  status.className = "status";
+  status.textContent = "OCZEKUJE";
+  tr.appendChild(status);
+
+  const deleteCell = document.createElement("td");
+  const del = document.createElement("button");
+  del.className = "delete";
+  del.textContent = "X";
+  del.onclick = () => {
+    tr.remove();
+    save();
+  };
+  deleteCell.appendChild(del);
+  tr.appendChild(deleteCell);
+
+  tr.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", () => {
+      checkRow(tr);
+      save();
+    });
+  });
+
+  document.getElementById("rows").appendChild(tr);
+  checkRow(tr);
+  save();
+}
+
+function checkRow(tr) {
+  const get = name =>
+    tr.querySelector(`[data-field="${name}"]`).value.trim();
+
+  const expectedCartons = get("cartonsExpected");
+  const actualCartons = get("cartonsActual");
+  const expectedFD = get("fdExpected");
+  const actualFD = get("fdActual");
+
+  const status = tr.querySelector(".status");
+
+  const cartonsReady = expectedCartons !== "" &&
+                       actualCartons !== "";
+  const fdReady = expectedFD !== "" && actualFD !== "";
+
+  if(cartonsReady && fdReady) {
+    const cartonsOK =
+      Number(expectedCartons) === Number(actualCartons);
+
+    const fdOK =
+      expectedFD.toLowerCase() === actualFD.toLowerCase();
+
+    if(cartonsOK && fdOK) {
+      tr.className = "good";
+      status.textContent = "ZGODNE";
+    } else {
+      tr.className = "bad";
+      status.textContent = "NIEZGODNE";
+    }
+  } else {
+    tr.className = "pending";
+    status.textContent = "OCZEKUJE";
+  }
+}
+
+function save() {
+  const rows = [...document.querySelectorAll("#rows tr")];
+  const data = rows.map(tr => {
+    const item = {};
+    tr.querySelectorAll("[data-field]").forEach(input => {
+      item[input.dataset.field] = input.value;
+    });
+    return item;
+  });
+
+  const header = [...document.querySelectorAll(".header input")]
+    .map(i => i.value);
+
+  const extra = [...document.querySelectorAll(
+    'body > .container > div > input'
+  )].map(i => i.value);
+
+  localStorage.setItem(storageKey, JSON.stringify({
+    rows:data,
+    header,
+    extra
+  }));
+}
+
+function load() {
+  const saved = localStorage.getItem(storageKey);
+
+  if(saved) {
+    try {
+      const data = JSON.parse(saved);
+
+      document.querySelectorAll(".header input")
+        .forEach((input,i) => {
+          input.value = data.header?.[i] ?? "";
+        });
+
+      document.querySelectorAll(
+        '.container > div > input'
+      ).forEach((input,i) => {
+        input.value = data.extra?.[i] ?? "";
+      });
+
+      (data.rows || []).forEach(addRow);
+    } catch(e) {
+      console.error("Błąd odczytu danych",e);
+    }
+  }
+
+  if(!document.querySelector("#rows tr")) addRow();
+}
+
+function clearData() {
+  if(confirm("Czy na pewno chcesz usunąć wszystkie produkty i dane?")) {
+    localStorage.removeItem(storageKey);
+    location.reload();
+  }
+}
+
+function exportCSV() {
+  const rows = [...document.querySelectorAll("#rows tr")];
+
+  const headers = [
+    "Kod","Partia","Data","Opis","Sztuki",
+    "Kartony oczekiwane","Kartony otrzymane",
+    "FD oczekiwana","FD aktualna","Sygnatura PL","Status"
+  ];
+
+  const csvRows = [headers];
+
+  rows.forEach(tr => {
+    const get = name =>
+      tr.querySelector(`[data-field="${name}"]`).value;
+
+    csvRows.push([
+      get("code"),get("batch"),get("date"),get("desc"),
+      get("pieces"),get("cartonsExpected"),get("cartonsActual"),
+      get("fdExpected"),get("fdActual"),get("pl"),
+      tr.querySelector(".status").textContent
+    ]);
+  });
+
+  const csv = "\uFEFF" + csvRows.map(row =>
+    row.map(value =>
+      '"' + String(value ?? "").replace(/"/g,'""') + '"'
+    ).join(";")
+  ).join("\n");
+
+  const blob = new Blob([csv], {
+    type:"text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kontrola-produktow.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll(".header input, .container > div > input")
+  .forEach(input => input.addEventListener("input",save));
+
+load();
+</script>
+</body>
+</html>
