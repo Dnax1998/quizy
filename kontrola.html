@@ -4,461 +4,1183 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kontrola wejściowa produktów</title>
+<title>Kontrola wejściowa Forever</title>
+
+<!-- Biblioteki Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  padding:15px;
-  font-family:Arial,sans-serif;
-  color:#222;
-  background:#e9e9e9;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:12px;
+ background:#e9e9e9;
+ font-family:Arial,sans-serif;
+ color:#222;
 }
-.container {
-  max-width:1600px;
-  margin:auto;
-  background:white;
-  padding:20px;
-  border:1px solid #aaa;
+
+.container{
+ max-width:1800px;
+ margin:auto;
+ background:white;
+ padding:18px;
+ border:1px solid #aaa;
 }
-.header {
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr;
-  border:2px solid #333;
-  margin-bottom:15px;
+
+.header{
+ display:grid;
+ grid-template-columns:1fr 1fr 1fr;
+ border:2px solid #333;
 }
-.header div {
-  padding:15px;
-  border-right:1px solid #333;
+
+.header div{
+ padding:13px;
+ border-right:1px solid #333;
 }
-.header div:last-child {border:0}
-.header input {width:100%;margin-top:7px}
-h2 {
-  text-align:center;
-  font-size:19px;
-  margin:20px 0;
+
+.header div:last-child{border:0}
+
+.header input{
+ width:100%;
+ margin-top:7px;
+ padding:9px;
 }
-input {
-  font-size:14px;
-  padding:8px;
-  border:1px solid #aaa;
-  border-radius:3px;
-  min-width:0;
+
+h2{
+ text-align:center;
+ font-size:19px;
+ margin:22px 0;
 }
-input:focus {
-  outline:2px solid #4778bd;
-  border-color:#4778bd;
+
+input{
+ font-size:14px;
+ padding:8px;
+ border:1px solid #aaa;
+ min-width:0;
 }
-.table-wrap {overflow-x:auto}
-table {
-  border-collapse:collapse;
-  width:100%;
-  min-width:1150px;
-  font-size:13px;
+
+input:focus{
+ outline:2px solid #4778bd;
+ background:white!important;
 }
-th,td {
-  border:1px solid #333;
-  padding:5px;
-  text-align:center;
+
+.table-wrap{
+ overflow-x:auto;
+ margin-top:12px;
 }
-th {
-  background:#e6e6e6;
-  font-weight:bold;
+
+table{
+ border-collapse:collapse;
+ width:100%;
+ min-width:1250px;
+ font-size:13px;
 }
-td input {
-  width:100%;
-  border:0;
-  background:transparent;
-  padding:8px 4px;
-  border-radius:0;
+
+th,td{
+ border:1px solid #333;
+ padding:5px;
+ text-align:center;
 }
-td input:focus {background:white}
-td.desc input {min-width:180px;text-align:left}
-td.code input {min-width:85px}
-td.batch input {min-width:85px}
-td.date input {min-width:95px}
-td.number input {min-width:65px}
-td.signature input {min-width:115px}
-td.compare {
-  min-width:115px;
+
+th{
+ background:#e5e5e5;
+ font-weight:bold;
 }
-td.compare input {
-  display:block;
-  text-align:center;
-  border-bottom:1px dashed #aaa;
+
+td input{
+ width:100%;
+ border:0;
+ background:transparent;
+ padding:8px 3px;
 }
-td.compare small {
-  display:block;
-  color:#666;
-  font-size:10px;
-  padding-top:3px;
+
+td.desc input{min-width:190px;text-align:left}
+td.code input,td.batch input{min-width:90px}
+td.date input{min-width:95px}
+td.number input{min-width:65px}
+td.signature input{min-width:115px}
+
+td.compare{min-width:130px}
+
+td.compare small{
+ display:block;
+ color:#666;
+ font-size:10px;
+ padding:4px;
 }
-tr.good {background:#d8f2dc}
-tr.bad {background:#ffd9d9}
-tr.pending {background:#fff}
-tr.good td {border-color:#75b783}
-tr.bad td {border-color:#e18a8a}
-.status {
-  font-size:11px;
-  font-weight:bold;
+
+tr.good{background:#d8f2dc}
+tr.bad{background:#ffd9d9}
+tr.pending{background:#fff}
+
+tr.good td{border-color:#75b783}
+tr.bad td{border-color:#e18a8a}
+
+.status{
+ font-weight:bold;
+ font-size:11px;
 }
-button {
-  padding:11px 16px;
-  border:0;
-  border-radius:5px;
-  cursor:pointer;
-  font-weight:bold;
-  margin:5px 3px;
+
+button{
+ padding:11px 15px;
+ border:0;
+ border-radius:5px;
+ cursor:pointer;
+ font-weight:bold;
+ margin:4px;
 }
-.add {background:#2868a8;color:white}
-.print {background:#25834b;color:white}
-.export {background:#555;color:white}
-.clear {background:#b52d2d;color:white}
-.delete {
-  background:#b52d2d;
-  color:white;
-  padding:7px 10px;
+
+button:active{opacity:.75}
+
+.add{background:#2868a8;color:white}
+.import{background:#16804b;color:white}
+.export{background:#1674a5;color:white}
+.print{background:#25834b;color:white}
+.clear{background:#b52d2d;color:white}
+.delete{background:#b52d2d;color:white;padding:7px 10px}
+
+.controls{
+ margin:15px 0;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:5px;
 }
-.controls {
-  margin:15px 0;
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:5px;
+
+.info{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin:15px 0;
+ font-size:13px;
 }
-.info {
-  margin:15px 0;
-  display:flex;
-  flex-wrap:wrap;
-  gap:15px;
-  font-size:13px;
+
+.info span{
+ padding:9px;
+ border-radius:4px;
 }
-.info span {padding:8px 12px;border-radius:4px}
-.green {background:#d8f2dc}
-.red {background:#ffd9d9}
-.grey {background:#eee}
-.footer {
-  margin-top:20px;
-  text-align:right;
-  font-size:12px;
+
+.green{background:#d8f2dc}
+.red{background:#ffd9d9}
+.grey{background:#eee}
+
+#fileInput{display:none}
+
+.message{
+ display:none;
+ padding:12px;
+ margin:10px 0;
+ background:#e5f1ff;
+ border:1px solid #9bbce5;
+ border-radius:5px;
 }
-@media(max-width:700px) {
-  body {padding:5px}
-  .container {padding:8px}
-  .header {grid-template-columns:1fr}
-  .header div {
-    border-right:0;
-    border-bottom:1px solid #333;
-  }
-  h2 {font-size:16px}
-  button {padding:12px 10px}
+
+.footer{
+ margin-top:20px;
+ text-align:right;
+ font-size:12px;
 }
-@media print {
-  body {background:white;padding:0}
-  .container {border:0;padding:0}
-  .controls,.delete,.info {display:none!important}
-  input {border:0!important}
-  table {font-size:10px;min-width:0}
-  th,td {padding:4px}
-  .table-wrap {overflow:visible}
-  tr.good,tr.bad {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+
+@media(max-width:700px){
+ body{padding:4px}
+ .container{padding:8px}
+ .header{grid-template-columns:1fr}
+ .header div{
+  border-right:0;
+  border-bottom:1px solid #333;
+ }
+ h2{font-size:16px}
+ button{padding:12px 9px}
+}
+
+@media print{
+ body{background:white;padding:0}
+ .container{border:0;padding:0}
+ .controls,.delete,.info,#message{display:none!important}
+ input{border:0!important}
+ table{font-size:10px;min-width:0}
+ th,td{padding:4px}
+ .table-wrap{overflow:visible}
+ tr.good,tr.bad{
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+ }
 }
 </style>
 </head>
+
 <body>
 <div class="container">
 
+<!-- NAGŁÓWEK -->
+
 <div class="header">
-  <div>
-    <b>DOSTAWCA</b>
-    <input placeholder="Nazwa dostawcy">
-    <input placeholder="Adres dostawcy">
-  </div>
-  <div>
-    <b>ODBIORCA</b>
-    <p><b>Forever Living Products Poland Sp. z o.o.</b></p>
-    <p>Aleje Jerozolimskie 92 | 00-807 Warszawa</p>
-    <p>Magazyn: ul. Nowa 3</p>
-  </div>
-  <div>
-    <b>DOKUMENT DOSTAWY</b>
-    <input placeholder="Numer dokumentu">
-    <input type="date" title="Data dostawy">
-  </div>
+
+ <div>
+  <b>DOSTAWCA</b>
+  <input id="supplier" placeholder="Nazwa dostawcy">
+  <input id="supplierAddress" placeholder="Adres dostawcy">
+ </div>
+
+ <div>
+  <b>ODBIORCA</b>
+  <p><b>Forever Living Products Poland Sp. z o.o.</b></p>
+  <p>Aleje Jerozolimskie 92 | 00-807 Warszawa</p>
+  <p>Magazyn: ul. Nowa 3</p>
+ </div>
+
+ <div>
+  <b>DOKUMENT DOSTAWY</b>
+  <input id="documentNumber" placeholder="Numer dokumentu">
+  <label>Data dostawy:</label>
+  <input id="deliveryDate" type="date">
+ </div>
+
 </div>
 
 <h2>Kontrola wejściowa wyrobów gotowych</h2>
 
-<div style="margin-bottom:15px">
-  <b>Numer dokumentu:</b>
-  <input placeholder="GM-03-01">
-  <b>Data kontroli:</b>
-  <input type="date">
+<div>
+ <b>Numer dokumentu:</b>
+ <input id="controlNumber" placeholder="GM-03-01">
+
+ <b>Data kontroli:</b>
+ <input id="controlDate" type="date">
 </div>
+
+<!-- LEGENDA -->
 
 <div class="info">
-  <span class="green">ZIELONY – wszystko zgodne</span>
-  <span class="red">CZERWONY – niezgodność</span>
-  <span class="grey">SZARY – oczekuje na kontrolę</span>
+ <span class="green">ZIELONY – wszystko zgodne</span>
+ <span class="red">CZERWONY – niezgodność</span>
+ <span class="grey">SZARY – oczekuje na kontrolę</span>
 </div>
+
+<!-- PRZYCISKI -->
 
 <div class="controls">
-  <button class="add" onclick="addRow()">+ Dodaj produkt</button>
-  <button class="print" onclick="window.print()">Drukuj dokument</button>
-  <button class="export" onclick="exportCSV()">Eksportuj CSV</button>
-  <button class="clear" onclick="clearData()">Wyczyść wszystko</button>
+
+ <button class="import"
+ onclick="document.getElementById('fileInput').click()">
+ 📁 Wgraj Excel
+ </button>
+
+ <input id="fileInput" type="file" accept=".xlsx,.xls,.csv">
+
+ <button class="add" onclick="addRow()">
+ + Dodaj produkt
+ </button>
+
+ <button class="export" onclick="exportExcel()">
+ 📥 Pobierz wypełniony Excel
+ </button>
+
+ <button class="print" onclick="window.print()">
+ 🖨 Drukuj dokument
+ </button>
+
+ <button class="clear" onclick="clearData()">
+ Wyczyść wszystko
+ </button>
+
 </div>
 
+<div id="message" class="message"></div>
+
+<!-- TABELA -->
+
 <div class="table-wrap">
-<table id="products">
+
+<table>
+
 <thead>
 <tr>
-  <th>KOD</th>
-  <th>PARTIA</th>
-  <th>DATA</th>
-  <th>OPIS</th>
-  <th>SZTUKI</th>
-  <th>KARTONY / KONTROLA</th>
-  <th>SYGNATURA FD / KONTROLA</th>
-  <th>SYGNATURA PL</th>
-  <th>STATUS</th>
-  <th></th>
+ <th>KOD</th>
+ <th>PARTIA</th>
+ <th>DATA</th>
+ <th>OPIS</th>
+ <th>SZTUKI</th>
+ <th>KARTONY / KONTROLA</th>
+ <th>SYGNATURA FD / KONTROLA</th>
+ <th>SYGNATURA PL</th>
+ <th>STATUS</th>
+ <th></th>
 </tr>
 </thead>
+
 <tbody id="rows"></tbody>
+
 </table>
 </div>
 
 <div class="footer">
-  Kontrola jakości – Forever Living Products Poland
+ Kontrola jakości – Forever Living Products Poland
 </div>
+
 </div>
 
 <script>
-const storageKey = "forever_kontrola_v1";
 
-function addRow(data = {}) {
-  const tr = document.createElement("tr");
-  tr.className = "pending";
+const STORAGE="forever_kontrola_complete_v3";
 
-  const fields = [
-    ["code","Kod","code"],
-    ["batch","Partia","batch"],
-    ["date","Data","date"],
-    ["desc","Opis","desc"],
-    ["pieces","Sztuki","number"],
-    ["cartonsExpected","Kartony oczekiwane","number"],
-    ["fdExpected","FD oczekiwana","signature"],
-    ["pl","Sygnatura PL","signature"]
-  ];
+const headerIds=[
+ "supplier",
+ "supplierAddress",
+ "documentNumber",
+ "deliveryDate",
+ "controlNumber",
+ "controlDate"
+];
 
-  fields.forEach((f,i) => {
-    const td = document.createElement("td");
-    td.className = f[2];
+// =====================================
+// KOMUNIKATY
+// =====================================
 
-    const input = document.createElement("input");
-    input.dataset.field = f[0];
-    input.placeholder = f[1];
+function showMessage(text){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.style.display="block";
+}
 
-    if(f[0] === "date") input.type = "text";
-    if(["pieces","cartonsExpected"].includes(f[0]))
-      input.type = "number";
+// =====================================
+// TWORZENIE POLA
+// =====================================
 
-    input.value = data[f[0]] ?? "";
-    td.appendChild(input);
+function makeInput(field,placeholder,type,data){
 
-    if(f[0] === "cartonsExpected") {
-      const actual = document.createElement("input");
-      actual.dataset.field = "cartonsActual";
-      actual.type = "number";
-      actual.placeholder = "Wpisz otrzymane";
-      actual.value = data.cartonsActual ?? "";
-      td.appendChild(actual);
-      const small = document.createElement("small");
-      small.textContent = "Powyżej: oczekiwane | poniżej: otrzymane";
-      td.appendChild(small);
-    }
+ const input=document.createElement("input");
 
-    if(f[0] === "fdExpected") {
-      const actual = document.createElement("input");
-      actual.dataset.field = "fdActual";
-      actual.placeholder = "Wpisz aktualną FD";
-      actual.value = data.fdActual ?? "";
-      td.appendChild(actual);
-      const small = document.createElement("small");
-      small.textContent = "Powyżej: oryginalna | poniżej: aktualna";
-      td.appendChild(small);
-    }
+ input.dataset.field=field;
+ input.placeholder=placeholder;
+ input.type=type;
+ input.value=data[field]??"";
 
-    tr.appendChild(td);
-  });
+ return input;
+}
 
-  const status = document.createElement("td");
-  status.className = "status";
-  status.textContent = "OCZEKUJE";
-  tr.appendChild(status);
+// =====================================
+// DODAWANIE PRODUKTU
+// =====================================
 
-  const deleteCell = document.createElement("td");
-  const del = document.createElement("button");
-  del.className = "delete";
-  del.textContent = "X";
-  del.onclick = () => {
-    tr.remove();
-    save();
-  };
-  deleteCell.appendChild(del);
-  tr.appendChild(deleteCell);
+function addRow(data={}){
 
-  tr.querySelectorAll("input").forEach(input => {
-    input.addEventListener("input", () => {
-      checkRow(tr);
-      save();
-    });
-  });
+ const tr=document.createElement("tr");
+ tr.className="pending";
 
-  document.getElementById("rows").appendChild(tr);
-  checkRow(tr);
+ function cell(field,placeholder,type="text",cls=""){
+
+  const td=document.createElement("td");
+  td.className=cls;
+
+  td.appendChild(
+   makeInput(field,placeholder,type,data)
+  );
+
+  return td;
+ }
+
+ tr.appendChild(cell("code","Kod","text","code"));
+ tr.appendChild(cell("batch","Partia","text","batch"));
+ tr.appendChild(cell("date","Data","text","date"));
+ tr.appendChild(cell("desc","Opis","text","desc"));
+ tr.appendChild(cell("pieces","Sztuki","number","number"));
+
+ // KARTONY
+
+ const carton=document.createElement("td");
+ carton.className="compare";
+
+ carton.appendChild(
+  makeInput("cartonsExpected","Oczekiwane","number",data)
+ );
+
+ carton.appendChild(
+  makeInput("cartonsActual","Otrzymane","number",data)
+ );
+
+ const cartonInfo=document.createElement("small");
+ cartonInfo.textContent="Planowane / faktyczne";
+
+ carton.appendChild(cartonInfo);
+ tr.appendChild(carton);
+
+ // SYGNATURA FD
+
+ const fd=document.createElement("td");
+ fd.className="compare";
+
+ fd.appendChild(
+  makeInput("fdExpected","Sygnatura oryginalna","text",data)
+ );
+
+ fd.appendChild(
+  makeInput("fdActual","Aktualna sygnatura","text",data)
+ );
+
+ const fdInfo=document.createElement("small");
+ fdInfo.textContent="Oryginalna / aktualna";
+
+ fd.appendChild(fdInfo);
+ tr.appendChild(fd);
+
+ // SYGNATURA POLSKA
+
+ tr.appendChild(
+  cell("pl","Sygnatura PL","text","signature")
+ );
+
+ // STATUS
+
+ const status=document.createElement("td");
+ status.className="status";
+ status.textContent="OCZEKUJE";
+
+ tr.appendChild(status);
+
+ // USUWANIE
+
+ const deleteCell=document.createElement("td");
+
+ const del=document.createElement("button");
+ del.className="delete";
+ del.textContent="X";
+
+ del.onclick=()=>{
+  tr.remove();
   save();
-}
+ };
 
-function checkRow(tr) {
-  const get = name =>
-    tr.querySelector(`[data-field="${name}"]`).value.trim();
+ deleteCell.appendChild(del);
+ tr.appendChild(deleteCell);
 
-  const expectedCartons = get("cartonsExpected");
-  const actualCartons = get("cartonsActual");
-  const expectedFD = get("fdExpected");
-  const actualFD = get("fdActual");
+ // NASŁUCHIWANIE ZMIAN
 
-  const status = tr.querySelector(".status");
+ tr.querySelectorAll("input").forEach(input=>{
 
-  const cartonsReady = expectedCartons !== "" &&
-                       actualCartons !== "";
-  const fdReady = expectedFD !== "" && actualFD !== "";
-
-  if(cartonsReady && fdReady) {
-    const cartonsOK =
-      Number(expectedCartons) === Number(actualCartons);
-
-    const fdOK =
-      expectedFD.toLowerCase() === actualFD.toLowerCase();
-
-    if(cartonsOK && fdOK) {
-      tr.className = "good";
-      status.textContent = "ZGODNE";
-    } else {
-      tr.className = "bad";
-      status.textContent = "NIEZGODNE";
-    }
-  } else {
-    tr.className = "pending";
-    status.textContent = "OCZEKUJE";
-  }
-}
-
-function save() {
-  const rows = [...document.querySelectorAll("#rows tr")];
-  const data = rows.map(tr => {
-    const item = {};
-    tr.querySelectorAll("[data-field]").forEach(input => {
-      item[input.dataset.field] = input.value;
-    });
-    return item;
+  input.addEventListener("input",()=>{
+   checkRow(tr);
   });
 
-  const header = [...document.querySelectorAll(".header input")]
-    .map(i => i.value);
+ });
 
-  const extra = [...document.querySelectorAll(
-    'body > .container > div > input'
-  )].map(i => i.value);
+ document.getElementById("rows").appendChild(tr);
 
-  localStorage.setItem(storageKey, JSON.stringify({
-    rows:data,
-    header,
-    extra
-  }));
+ checkRow(tr);
+
 }
 
-function load() {
-  const saved = localStorage.getItem(storageKey);
+// =====================================
+// KONTROLA PRODUKTU
+// =====================================
 
-  if(saved) {
-    try {
-      const data = JSON.parse(saved);
+function checkRow(tr){
 
-      document.querySelectorAll(".header input")
-        .forEach((input,i) => {
-          input.value = data.header?.[i] ?? "";
-        });
+ const get=name=>
+  tr.querySelector(`[data-field="${name}"]`).value.trim();
 
-      document.querySelectorAll(
-        '.container > div > input'
-      ).forEach((input,i) => {
-        input.value = data.extra?.[i] ?? "";
-      });
+ const expectedCartons=get("cartonsExpected");
+ const actualCartons=get("cartonsActual");
 
-      (data.rows || []).forEach(addRow);
-    } catch(e) {
-      console.error("Błąd odczytu danych",e);
-    }
+ const expectedFD=get("fdExpected");
+ const actualFD=get("fdActual");
+
+ const cartonsReady=
+  expectedCartons!=="" && actualCartons!=="";
+
+ const fdReady=
+  expectedFD!=="" && actualFD!=="";
+
+ const cartonsOK=
+  cartonsReady &&
+  Number(expectedCartons)===Number(actualCartons);
+
+ const fdOK=
+  fdReady &&
+  expectedFD.toLowerCase()===actualFD.toLowerCase();
+
+ const status=tr.querySelector(".status");
+
+ // Jakakolwiek wykryta niezgodność = czerwony
+
+ if(
+  (cartonsReady && !cartonsOK) ||
+  (fdReady && !fdOK)
+ ){
+
+  tr.className="bad";
+  status.textContent="NIEZGODNE";
+
+ }
+
+ // Wszystkie kontrole muszą być wykonane
+
+ else if(cartonsReady && fdReady && cartonsOK && fdOK){
+
+  tr.className="good";
+  status.textContent="ZGODNE";
+
+ }
+
+ // Pozostałe przypadki
+
+ else{
+
+  tr.className="pending";
+  status.textContent="OCZEKUJE";
+
+ }
+
+ save();
+
+}
+
+// =====================================
+// ODCZYT DANYCH WIERSZA
+// =====================================
+
+function getRowData(tr){
+
+ const item={};
+
+ tr.querySelectorAll("[data-field]").forEach(input=>{
+  item[input.dataset.field]=input.value;
+ });
+
+ return item;
+
+}
+
+// =====================================
+// ZAPISYWANIE DANYCH
+// =====================================
+
+function save(){
+
+ const rows=[
+  ...document.querySelectorAll("#rows tr")
+ ].map(getRowData);
+
+ const headers={};
+
+ headerIds.forEach(id=>{
+  headers[id]=document.getElementById(id).value;
+ });
+
+ localStorage.setItem(
+  STORAGE,
+  JSON.stringify({rows,headers})
+ );
+
+}
+
+// =====================================
+// ODTWARZANIE DANYCH
+// =====================================
+
+function load(){
+
+ try{
+
+  const saved=JSON.parse(
+   localStorage.getItem(STORAGE)||"null"
+  );
+
+  if(saved){
+
+   Object.entries(saved.headers||{}).forEach(([id,value])=>{
+
+    const el=document.getElementById(id);
+
+    if(el)el.value=value;
+
+   });
+
+   (saved.rows||[]).forEach(addRow);
+
   }
 
-  if(!document.querySelector("#rows tr")) addRow();
+ }catch(e){
+
+  console.error("Błąd odczytu danych",e);
+
+ }
+
+ if(!document.querySelector("#rows tr")){
+  addRow();
+ }
+
 }
 
-function clearData() {
-  if(confirm("Czy na pewno chcesz usunąć wszystkie produkty i dane?")) {
-    localStorage.removeItem(storageKey);
-    location.reload();
+// =====================================
+// IMPORT EXCEL
+// =====================================
+
+document.getElementById("fileInput")
+.addEventListener("change",async function(e){
+
+ const file=e.target.files[0];
+
+ if(!file)return;
+
+ try{
+
+  if(typeof XLSX==="undefined"){
+   throw new Error("Nie załadowano biblioteki Excel.");
   }
-}
 
-function exportCSV() {
-  const rows = [...document.querySelectorAll("#rows tr")];
+  const buffer=await file.arrayBuffer();
 
-  const headers = [
-    "Kod","Partia","Data","Opis","Sztuki",
-    "Kartony oczekiwane","Kartony otrzymane",
-    "FD oczekiwana","FD aktualna","Sygnatura PL","Status"
+  const workbook=XLSX.read(buffer,{
+   type:"array",
+   cellDates:true
+  });
+
+  const sheet=workbook.Sheets[
+   workbook.SheetNames[0]
   ];
 
-  const csvRows = [headers];
-
-  rows.forEach(tr => {
-    const get = name =>
-      tr.querySelector(`[data-field="${name}"]`).value;
-
-    csvRows.push([
-      get("code"),get("batch"),get("date"),get("desc"),
-      get("pieces"),get("cartonsExpected"),get("cartonsActual"),
-      get("fdExpected"),get("fdActual"),get("pl"),
-      tr.querySelector(".status").textContent
-    ]);
+  const matrix=XLSX.utils.sheet_to_json(sheet,{
+   header:1,
+   defval:"",
+   raw:true
   });
 
-  const csv = "\uFEFF" + csvRows.map(row =>
-    row.map(value =>
-      '"' + String(value ?? "").replace(/"/g,'""') + '"'
-    ).join(";")
-  ).join("\n");
+  if(matrix.length<2){
+   alert("Plik nie zawiera produktów.");
+   return;
+  }
 
-  const blob = new Blob([csv], {
-    type:"text/csv;charset=utf-8;"
+  // Rozpoznawanie nazw kolumn
+
+  const aliases={
+
+   code:[
+    "kod","code","kod produktu","product code"
+   ],
+
+   batch:[
+    "partia","batch","nr partii"
+   ],
+
+   date:[
+    "data","date","data waznosci","data ważności"
+   ],
+
+   desc:[
+    "opis","description","nazwa",
+    "nazwa produktu","product"
+   ],
+
+   pieces:[
+    "sztuki","sztuk","szt",
+    "ilość sztuk","ilosc sztuk",
+    "quantity","qty"
+   ],
+
+   cartonsExpected:[
+    "kartony","karton",
+    "kartony oczekiwane",
+    "ilość kartonów","ilosc kartonow"
+   ],
+
+   fdExpected:[
+    "sygnatura fd","fd","signature fd"
+   ],
+
+   pl:[
+    "sygnatura pl","sygnatura polska"
+   ]
+
+  };
+
+  function normalize(value){
+
+   return String(value??"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]/g,"");
+
+  }
+
+  let headerRow=-1;
+  let columns={};
+
+  for(let r=0;r<Math.min(matrix.length,15);r++){
+
+   const found={};
+
+   matrix[r].forEach((value,i)=>{
+
+    const v=normalize(value);
+
+    for(const [field,names] of Object.entries(aliases)){
+
+     if(names.some(name=>normalize(name)===v)){
+      found[field]=i;
+     }
+
+    }
+
+   });
+
+   if(
+    found.code!==undefined &&
+    found.desc!==undefined
+   ){
+
+    headerRow=r;
+    columns=found;
+    break;
+
+   }
+
+  }
+
+  if(headerRow===-1){
+
+   alert(
+    "Nie rozpoznano nagłówków. " +
+    "Potrzebne są kolumny KOD i OPIS."
+   );
+
+   return;
+
+  }
+
+  function value(row,field){
+
+   const index=columns[field];
+
+   return index===undefined?"":row[index]??"";
+
+  }
+
+  function excelDate(value){
+
+   if(value instanceof Date && !isNaN(value)){
+
+    return value.toLocaleDateString("pl-PL");
+
+   }
+
+   if(typeof value==="number" && value>10000){
+
+    const d=XLSX.SSF.parse_date_code(value);
+
+    if(d){
+
+     return [
+      String(d.d).padStart(2,"0"),
+      String(d.m).padStart(2,"0"),
+      d.y
+     ].join("-");
+
+    }
+
+   }
+
+   return String(value??"").trim();
+
+  }
+
+  const products=[];
+
+  for(let r=headerRow+1;r<matrix.length;r++){
+
+   const row=matrix[r];
+
+   if(!row || row.every(v=>v===""))continue;
+
+   const code=value(row,"code");
+   const desc=value(row,"desc");
+
+   if(
+    String(code).trim()==="" &&
+    String(desc).trim()===""
+   )continue;
+
+   products.push({
+
+    code:String(code).trim(),
+
+    batch:String(value(row,"batch")).trim(),
+
+    date:excelDate(value(row,"date")),
+
+    desc:String(desc).trim(),
+
+    pieces:String(value(row,"pieces")).trim(),
+
+    cartonsExpected:String(
+     value(row,"cartonsExpected")
+    ).trim(),
+
+    cartonsActual:"",
+
+    fdExpected:String(
+     value(row,"fdExpected")
+    ).trim(),
+
+    fdActual:"",
+
+    pl:String(value(row,"pl")).trim()
+
+   });
+
+  }
+
+  if(products.length===0){
+
+   alert("Nie znaleziono produktów.");
+   return;
+
+  }
+
+  const replace=confirm(
+
+   "Znaleziono "+products.length+" produktów.\n\n"+
+
+   "OK – zastąp aktualną listę.\n\n"+
+
+   "Anuluj – dodaj produkty do istniejącej listy."
+
+  );
+
+  if(replace){
+
+   document.getElementById("rows").innerHTML="";
+
+  }
+
+  products.forEach(addRow);
+
+  save();
+
+  showMessage(
+   "Wczytano "+products.length+
+   " produktów z pliku: "+file.name
+  );
+
+  alert(
+   "Gotowe! Wczytano "+
+   products.length+" produktów."
+  );
+
+ }catch(error){
+
+  console.error(error);
+
+  alert(
+   "Błąd odczytu Excela. Sprawdź plik i połączenie z internetem."
+  );
+
+ }
+
+ e.target.value="";
+
+});
+
+// =====================================
+// EKSPORT GOTOWEGO EXCELA
+// =====================================
+
+async function exportExcel(){
+
+ if(typeof ExcelJS==="undefined"){
+
+  alert("Nie załadowano biblioteki ExcelJS. Sprawdź internet.");
+  return;
+
+ }
+
+ const button=document.querySelector(".export");
+
+ button.disabled=true;
+ button.textContent="Przygotowuję Excel...";
+
+ try{
+
+  const workbook=new ExcelJS.Workbook();
+
+  workbook.creator="Kontrola wejściowa";
+  workbook.created=new Date();
+
+  const ws=workbook.addWorksheet(
+   "Kontrola produktów",
+   {
+    views:[{state:"frozen",ySplit:1}]
+   }
+  );
+
+  // Dane nagłówka
+
+  ws.addRow(["KONTROLA WEJŚCIOWA WYROBÓW GOTOWYCH"]);
+  ws.mergeCells("A1:K1");
+
+  ws.getCell("A1").font={
+   bold:true,
+   size:16
+  };
+
+  ws.addRow([
+   "DOSTAWCA",
+   document.getElementById("supplier").value,
+   "NUMER DOKUMENTU",
+   document.getElementById("documentNumber").value
+  ]);
+
+  ws.addRow([
+   "ADRES DOSTAWCY",
+   document.getElementById("supplierAddress").value,
+   "DATA DOSTAWY",
+   document.getElementById("deliveryDate").value
+  ]);
+
+  ws.addRow([
+   "NUMER KONTROLI",
+   document.getElementById("controlNumber").value,
+   "DATA KONTROLI",
+   document.getElementById("controlDate").value
+  ]);
+
+  ws.addRow([]);
+
+  const headers=[
+   "KOD",
+   "PARTIA",
+   "DATA",
+   "OPIS",
+   "SZTUKI",
+   "KARTONY PLANOWANE",
+   "KARTONY OTRZYMANE",
+   "SYGNATURA FD ORYGINALNA",
+   "SYGNATURA FD AKTUALNA",
+   "SYGNATURA PL",
+   "STATUS KONTROLI"
+  ];
+
+  const headerRow=ws.addRow(headers);
+
+  headerRow.height=32;
+
+  headerRow.eachCell(cell=>{
+
+   cell.font={
+    bold:true,
+    color:{argb:"FFFFFFFF"}
+   };
+
+   cell.fill={
+    type:"pattern",
+    pattern:"solid",
+    fgColor:{argb:"FF333333"}
+   };
+
+   cell.alignment={
+    horizontal:"center",
+    vertical:"middle",
+    wrapText:true
+   };
+
+   cell.border={
+    top:{style:"thin"},
+    bottom:{style:"thin"},
+    left:{style:"thin"},
+    right:{style:"thin"}
+   };
+
   });
 
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "kontrola-produktow.csv";
+  // Wiersze produktów
+
+  const rows=[
+   ...document.querySelectorAll("#rows tr")
+  ];
+
+  rows.forEach(tr=>{
+
+   const get=name=>
+    tr.querySelector(`[data-field="${name}"]`).value;
+
+   const status=tr.querySelector(".status").textContent;
+
+   const row=ws.addRow([
+
+    get("code"),
+    get("batch"),
+    get("date"),
+    get("desc"),
+    get("pieces"),
+    get("cartonsExpected"),
+    get("cartonsActual"),
+    get("fdExpected"),
+    get("fdActual"),
+    get("pl"),
+    status
+
+   ]);
+
+   let color="FFEEEEEE";
+
+   if(status==="ZGODNE"){
+    color="FFD8F2DC";
+   }
+
+   if(status==="NIEZGODNE"){
+    color="FFFFD9D9";
+   }
+
+   row.height=24;
+
+   row.eachCell(cell=>{
+
+    cell.fill={
+     type:"pattern",
+     pattern:"solid",
+     fgColor:{argb:color}
+    };
+
+    cell.alignment={
+     vertical:"middle",
+     wrapText:true
+    };
+
+    cell.border={
+     top:{style:"thin",color:{argb:"FFAAAAAA"}},
+     bottom:{style:"thin",color:{argb:"FFAAAAAA"}},
+     left:{style:"thin",color:{argb:"FFAAAAAA"}},
+     right:{style:"thin",color:{argb:"FFAAAAAA"}}
+    };
+
+   });
+
+   row.getCell(11).font={
+    bold:true,
+    color:{
+     argb:status==="ZGODNE"?"FF16803C":
+          status==="NIEZGODNE"?"FFCC2222":
+          "FF666666"
+    }
+   };
+
+  });
+
+  // Szerokości kolumn
+
+  ws.columns=[
+   {width:16},
+   {width:17},
+   {width:16},
+   {width:40},
+   {width:12},
+   {width:19},
+   {width:19},
+   {width:27},
+   {width:27},
+   {width:23},
+   {width:20}
+  ];
+
+  ws.autoFilter={
+   from:{
+    row:6,
+    column:1
+   },
+   to:{
+    row:6+rows.length,
+    column:11
+   }
+  };
+
+  ws.pageSetup={
+   orientation:"landscape",
+   fitToPage:true,
+   fitToWidth:1,
+   fitToHeight:0,
+   paperSize:9
+  };
+
+  const buffer=await workbook.xlsx.writeBuffer();
+
+  const blob=new Blob(
+   [buffer],
+   {
+    type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+   }
+  );
+
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+
+  a.href=url;
+
+  const date=new Date().toISOString().slice(0,10);
+
+  a.download="Kontrola_dostawy_"+date+".xlsx";
+
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+  showMessage("Gotowy Excel został pobrany.");
+
+ }catch(error){
+
+  console.error(error);
+
+  alert("Nie udało się wygenerować Excela.");
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="📥 Pobierz wypełniony Excel";
+
+ }
+
 }
 
-document.querySelectorAll(".header input, .container > div > input")
-  .forEach(input => input.addEventListener("input",save));
+// =====================================
+// USUWANIE WSZYSTKICH DANYCH
+// =====================================
+
+function clearData(){
+
+ if(confirm("Czy na pewno chcesz usunąć wszystkie produkty i dane?")){
+
+  localStorage.removeItem(STORAGE);
+
+  location.reload();
+
+ }
+
+}
+
+// =====================================
+// ZAPIS DANYCH NAGŁÓWKA
+// =====================================
+
+headerIds.forEach(id=>{
+
+ document.getElementById(id).addEventListener(
+  "input",
+  save
+ );
+
+});
+
+// =====================================
+// START
+// =====================================
 
 load();
+
 </script>
+
 </body>
 </html>
