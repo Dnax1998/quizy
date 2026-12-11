@@ -735,9 +735,17 @@ document.getElementById("fileInput").addEventListener("change", async function(e
         headerRow = r; columns = found; break;
       }
     }
-    if (headerRow < 0) throw new Error("Nie rozpoznano nagłówków. W arkuszu powinny znajdować się kolumny KOD i OPIS.");
+   if (headerRow < 0) {
+    throw new Error("Nie rozpoznano nagłówków. W arkuszu powinny znajdować się kolumny KOD i OPIS.");
+  }
 
-    const getValue = (row,field) => columns[field] === undefined ? "" : (row[columns[field]] ?? "");
+  // Sygnatura FD znajduje się w kolumnie bezpośrednio przed Sygnaturą PL.
+  if (columns.fdExpected === undefined && columns.pl !== undefined && columns.pl > 0) {
+    columns.fdExpected = columns.pl - 1;
+  }
+
+const getValue = (row,field) =>
+  columns[field] === undefined ? "" : (row[columns[field]] ?? "");
     const products = [];
     for (let r=headerRow+1; r<matrix.length; r++) {
       const row = matrix[r];
