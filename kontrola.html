@@ -822,7 +822,6 @@ function startCloudSync() {
       if (snapshot.exists) {
         const cloudData = snapshot.data();
         applyCloudData(cloudData);
-        setCloudStatus("✓ Połączono — dokument wczytany z chmury", "ok");
       } else {
         // Pierwsze uruchomienie: przenieś zapis z tej przeglądarki do chmury.
         let localData = null;
