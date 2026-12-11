@@ -784,7 +784,7 @@ function save() {
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedBy: clientId
       });
-      setCloudStatus("✓ Zapisano w chmurze — dane są dostępne na innych urządzeniach", "ok");
+      setCloudStatus( "ok");
     } catch(error) {
       console.error("Błąd zapisu Firebase:", error);
       setCloudStatus("Błąd zapisu do chmury: " + (error.message || "sprawdź połączenie i reguły Firestore"), "error");
