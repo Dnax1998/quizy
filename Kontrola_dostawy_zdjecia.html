@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrola dostawy | Forever Living Products Poland</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+<style>
+:root{
+  --navy:#17324d;
+  --navy-2:#244965;
+  --ink:#243342;
+  --muted:#667788;
+  --line:#d6dee6;
+  --surface:#ffffff;
+  --page:#f2f5f8;
+  --soft:#f7f9fb;
+  --green:#e8f4ec;
+  --green-ink:#23633a;
+  --red:#fbeaea;
+  --red-ink:#a52e32;
+  --amber:#fff5df;
+  --amber-ink:#8a6417;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:14px;
+}
+.app{max-width:1800px;margin:0 auto;padding:24px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  background:var(--navy);color:#fff;padding:22px 26px;border-radius:10px 10px 0 0;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{
+  width:42px;height:42px;border:1px solid rgba(255,255,255,.35);
+  border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:17px;
+}
+.brand h1{font-size:19px;line-height:1.25;margin:0;font-weight:700}
+.brand p{margin:5px 0 0;color:#d4e0e9;font-size:12px;letter-spacing:.2px}
+.topbar-meta{text-align:right;font-size:12px;color:#d4e0e9;line-height:1.6}
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-top:0;
+  padding:22px 24px;box-shadow:0 3px 12px rgba(24,48,70,.05);
+}
+.section-title{
+  margin:0 0 14px;font-size:13px;text-transform:uppercase;
+  letter-spacing:.7px;color:var(--navy);font-weight:700;
+}
+.meta-grid{
+  display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px;margin-bottom:22px;
+}
+.meta-card{
+  border:1px solid var(--line);border-radius:7px;padding:14px;background:#fff;min-width:0;
+}
+.meta-card h3{
+  margin:0 0 11px;font-size:11px;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--muted);
+}
+.receiver-name{font-weight:700;color:var(--ink);margin:0 0 6px}
+.receiver-address{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11px;color:var(--muted);font-weight:600}
+input{
+  width:100%;min-width:0;padding:9px 10px;border:1px solid #cbd5df;
+  border-radius:5px;background:#fff;color:var(--ink);font:inherit;
+}
+input:focus{outline:2px solid rgba(49,105,145,.2);border-color:#477b9e}
+input::placeholder{color:#9aa7b3}
+.toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+button{
+  appearance:none;border:1px solid transparent;border-radius:5px;
+  padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+button:disabled{opacity:.6;cursor:wait}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-2)}
+.btn-secondary{background:#fff;border-color:#cbd5df;color:var(--ink)}
+.btn-secondary:hover{background:var(--soft)}
+.btn-green{background:#edf5ef;border-color:#c9dfcf;color:#285d39}
+.btn-green:hover{background:#e2f0e6}
+.btn-danger{background:#fff;border-color:#e4caca;color:#9b3434}
+.btn-danger:hover{background:#fff5f5}
+#fileInput{display:none}
+.status-summary{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 17px}
+.summary-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 10px;
+  border-radius:5px;border:1px solid var(--line);background:#fff;
+  color:var(--muted);font-size:12px;
+}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.green{background:#3d8b55}.dot.red{background:#c64b4b}.dot.gray{background:#9aa7b3}
+.table-heading{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 10px;
+}
+.table-heading h2{margin:0;font-size:17px;color:var(--navy)}
+.table-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:7px}
+table{width:100%;border-collapse:collapse;min-width:1180px;background:#fff}
+thead th{
+  position:sticky;top:0;z-index:1;background:#edf2f6;color:#425568;
+  font-size:10px;text-transform:uppercase;letter-spacing:.35px;
+  padding:11px 8px;border-bottom:1px solid #cbd5df;text-align:center;
+}
+tbody td{border-bottom:1px solid #e5eaf0;padding:6px 7px;text-align:center;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f8fafc}
+tbody tr.good{background:var(--green)}
+tbody tr.bad{background:var(--red)}
+tbody tr.pending{background:#fff}
+tbody tr.good:hover{background:#e0f0e5}
+tbody tr.bad:hover{background:#f8dfdf}
+td input{
+  border:1px solid transparent;background:transparent;border-radius:3px;
+  padding:8px 6px;font-size:12px;text-align:center;
+}
+td input:hover{border-color:#d7e0e8;background:rgba(255,255,255,.65)}
+td input:focus{background:#fff}
+td.desc input{text-align:left;min-width:190px}
+td.code input,td.batch input{min-width:85px}
+td.date input{min-width:92px}
+td.number input{min-width:65px}
+td.signature input{min-width:112px}
+td.compare{min-width:130px}
+td.compare input{display:block;margin:0 auto 3px}
+td.compare small{display:block;font-size:10px;color:#728191;padding:1px 0 3px}
+td.compare .calculated-total{font-weight:700;color:var(--navy);font-size:11px}
+.approve-btn{display:block;margin:4px auto 2px;padding:6px 9px;font-size:10px;background:#edf5ef;border:1px solid #c9dfcf;color:#285d39;border-radius:4px}
+.approve-btn.approved{background:#d9eee0;border-color:#a9d0b4;color:#205d34}
+.approve-btn:disabled{opacity:1;cursor:pointer}
+.status-label{
+  display:inline-block;min-width:82px;padding:6px 8px;border-radius:4px;
+  font-size:10px;font-weight:700;letter-spacing:.25px;
+  background:#edf0f3;color:#697887;
+}
+tr.good .status-label{background:#cfe8d6;color:var(--green-ink)}
+tr.bad .status-label{background:#f4cccc;color:var(--red-ink)}
+.delete-row{
+  background:transparent;border:1px solid transparent;color:#8a969f;
+  padding:6px 8px;font-size:15px;
+}
+.delete-row:hover{background:#fff;border-color:#e4caca;color:#a52e32}
+.notice{
+  display:none;margin:12px 0 0;padding:10px 12px;border-radius:5px;
+  border:1px solid #d5e0e9;background:#f4f8fb;color:#43596c;font-size:12px;
+}
+.notice.error{background:#fff4f4;border-color:#eccaca;color:#963838}
+.notice.success{background:#f0f7f1;border-color:#cfe2d2;color:#2d6540}
+.cloud-sync-status{margin:10px 0 0;font-size:11px;color:#667788;text-align:right}
+.cloud-sync-status.error{color:#963838;font-weight:700}
+.cloud-sync-status.ok{color:#2d6540}
+.document-footer{
+  display:flex;justify-content:space-between;gap:20px;margin-top:22px;
+  padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;
+}
+.signature-area{display:flex;gap:35px;margin-top:24px}
+.signature-line{width:220px;border-top:1px solid #7d8994;padding-top:6px;text-align:center;font-size:10px;color:#667788}
+@media(max-width:850px){
+  .app{padding:8px}
+  .topbar{padding:17px;align-items:flex-start}
+  .topbar-meta{display:none}
+  .panel{padding:15px}
+  .meta-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .brand h1{font-size:16px}
+  .form-grid{grid-template-columns:1fr}
+  .toolbar button{flex:1 1 145px}
+  .table-heading{align-items:flex-start;flex-direction:column}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff;font-size:9px}
+  .app{max-width:none;padding:0}
+  .topbar{border-radius:0;padding:10px 14px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .brand-mark{width:30px;height:30px}
+  .brand h1{font-size:14px}
+  .brand p{font-size:9px}
+  .topbar-meta{font-size:9px}
+  .panel{border:0;box-shadow:none;padding:10px 0}
+  .meta-grid{grid-template-columns:1fr 1.4fr 1fr;gap:7px;margin-bottom:10px}
+  .meta-card{padding:8px;border-radius:0}
+  .meta-card h3{font-size:8px;margin-bottom:5px}
+  .receiver-name{font-size:9px;margin-bottom:3px}
+  .receiver-address{font-size:8px}
+  .field label{font-size:8px}
+  input{font-size:9px;padding:4px;border:0!important}
+  .toolbar,.status-summary,.notice,.delete-row,.screen-only{display:none!important}
+  .section-title{font-size:9px;margin-bottom:7px}
+  .table-heading{margin:8px 0 5px}
+  .table-heading h2{font-size:12px}
+  .table-heading p{font-size:8px}
+  .table-wrap{overflow:visible;border:0;border-radius:0}
+  table{min-width:0;width:100%;table-layout:fixed;font-size:8px}
+  thead{display:table-header-group}
+  thead th{position:static;font-size:7px;padding:5px 3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  tbody tr{break-inside:avoid;page-break-inside:avoid}
+  tbody td{padding:3px 2px}
+  td input{font-size:8px;padding:3px 1px}
+  td.desc input{min-width:0}
+  td.code input,td.batch input,td.date input,td.number input,td.signature input{min-width:0}
+  td.compare{min-width:0}
+  td.compare input{min-width:0}
+  td.compare small{font-size:6px}
+  .status-label{font-size:7px;min-width:0;padding:3px 4px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  tr.good,tr.bad{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .document-footer{font-size:8px;margin-top:12px;padding-top:7px}
+  .signature-area{margin-top:22px}
+  .signature-line{font-size:8px}
+}
+
+.fd-evidence{margin-top:8px;padding:8px;border:1px dashed #cbd5df;border-radius:5px;background:#f8fafc;text-align:left}
+.fd-evidence[hidden]{display:none}
+.fd-evidence-title{font-size:10px;font-weight:700;color:#9b3434;margin-bottom:6px}
+.fd-photo-button{padding:6px 9px;font-size:10px;background:#fff;border:1px solid #cbd5df;color:#244965}
+.fd-photo-input{display:none!important}
+.fd-photo-hint{font-size:10px;color:#667788;margin-top:5px}
+.fd-photo-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.fd-photo-item{position:relative;width:58px;height:58px}
+.fd-photo-item a,.fd-photo-item img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+.fd-photo-remove{position:absolute;top:-6px;right:-6px;width:19px;height:19px;padding:0;border-radius:50%;background:#a52e32;color:#fff;font-size:12px;line-height:17px}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FLP</div>
+      <div>
+        <h1>Kontrola wejściowa wyrobów gotowych</h1>
+        <p>FOREVER LIVING PRODUCTS POLAND</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      Dokument kontroli dostawy<br>
+      <span id="todayLabel"></span>
+    </div>
+  </header>
+
+  <main class="panel">
+    <div class="meta-grid">
+      <section class="meta-card">
+        <h3>Dostawca</h3>
+        <div class="field">
+          <label for="supplier">Nazwa dostawcy</label>
+          <input id="supplier" placeholder="Nazwa dostawcy">
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label for="supplierAddress">Adres dostawcy</label>
+          <input id="supplierAddress" placeholder="Adres dostawcy">
+        </div>
+      </section>
+
+      <section class="meta-card">
+        <h3>Odbiorca</h3>
+        <p class="receiver-name">Forever Living Products Poland Sp. z o.o.</p>
+        <p class="receiver-address">
+          Aleje Jerozolimskie 92, 00-807 Warszawa<br>
+          Magazyn: ul. Nowa 3, Opacz-Kolonia
+        </p>
+      </section>
+
+      <section class="meta-card">
+        <h3>Dokument dostawy</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="documentNumber">Numer dokumentu</label>
+            <input id="documentNumber" placeholder="Numer dokumentu">
+          </div>
+          <div class="field">
+            <label for="deliveryDate">Data dostawy</label>
+            <input id="deliveryDate" type="date">
+          </div>
+          <div class="field">
+            <label for="controlNumber">Numer kontroli</label>
+            <input id="controlNumber" value="GM-03-01">
+          </div>
+          <div class="field">
+            <label for="controlDate">Data kontroli</label>
+            <input id="controlDate" type="date">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Wczytaj plik Excel</button>
+      <input id="fileInput" type="file" accept=".xlsx,.xls,.csv">
+      <button class="btn-secondary" onclick="addRow()">Dodaj pozycję</button>
+      <button class="btn-green" onclick="exportExcel()">Pobierz raport Excel</button>
+      <button class="btn-secondary" onclick="window.print()">Drukuj raport</button>
+      <button class="btn-danger" onclick="clearData()">Wyczyść dokument</button>
+    </div>
+
+    <div id="notice" class="notice" role="status"></div>
+    <div id="cloudSyncStatus" class="cloud-sync-status">Łączenie z chmurą…</div>
+
+    <div class="status-summary">
+      <span class="summary-chip"><i class="dot green"></i> Zgodne: <b id="countGood">0</b></span>
+      <span class="summary-chip"><i class="dot red"></i> Niezgodne: <b id="countBad">0</b></span>
+      <span class="summary-chip"><i class="dot gray"></i> Oczekujące: <b id="countPending">0</b></span>
+      <span class="summary-chip">Liczba pozycji: <b id="countAll">0</b></span>
+    </div>
+
+    <div class="table-heading">
+      <div>
+        <h2>Pozycje dostawy</h2>
+        <p>Wpisz kartony jako sumę (np. 10+10). Sygnaturę FD możesz zatwierdzić jednym kliknięciem, jeśli jest zgodna z dokumentem.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:8%">Kod</th>
+            <th style="width:8%">Partia</th>
+            <th style="width:8%">Data</th>
+            <th style="width:18%">Opis produktu</th>
+            <th style="width:6%">Sztuki</th>
+            <th style="width:12%">Kartony<br>planowane / otrzymane</th>
+            <th style="width:15%">Sygnatura FD<br>dokument / produkt</th>
+            <th style="width:10%">Sygnatura PL</th>
+            <th style="width:9%">Wynik kontroli</th>
+            <th class="screen-only" style="width:4%"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="document-footer">
+      <span>Kontrola wejściowa wyrobów gotowych</span>
+      <span id="reportDate"></span>
+    </div>
+    <div class="signature-area">
+      <div class="signature-line">Osoba przeprowadzająca kontrolę</div>
+      <div class="signature-line">Podpis</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = "forever_kontrola_professional_v1";
+const headerIds = ["supplier","supplierAddress","documentNumber","deliveryDate","controlNumber","controlDate"];
+
+function notify(message, type="success") {
+  const box = document.getElementById("notice");
+  box.textContent = message;
+  box.className = "notice " + type;
+  box.style.display = "block";
+}
+
+function makeInput(field, placeholder, type, data) {
+  const input = document.createElement("input");
+  input.dataset.field = field;
+  input.placeholder = placeholder;
+  input.type = type || "text";
+  input.value = data[field] ?? "";
+  input.setAttribute("aria-label", placeholder);
+  return input;
+}
+
+function addRow(data={}) {
+  const tr = document.createElement("tr");
+  tr.dataset.rowId = data.rowId || ("row-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+  tr._fdEvidence = Array.isArray(data.fdEvidence) ? data.fdEvidence.slice() : [];
+
+  function cell(field, placeholder, type="text", cls="") {
+    const td = document.createElement("td");
+    td.className = cls;
+    td.appendChild(makeInput(field, placeholder, type, data));
+    return td;
+  }
+
+  tr.appendChild(cell("code","Kod"));
+  tr.appendChild(cell("batch","Partia"));
+  tr.appendChild(cell("date","Data"));
+  tr.appendChild(cell("desc","Opis produktu","text","desc"));
+  tr.appendChild(cell("pieces","Sztuki","number","number"));
+
+  const cartons = document.createElement("td");
+  cartons.className = "compare";
+  cartons.appendChild(makeInput("cartonsExpected","Planowane","number",data));
+  cartons.appendChild(makeInput("cartonsActual","Wpisz np. 10+10","text",data));
+  const cartonLabel = document.createElement("small");
+  cartonLabel.className = "calculated-total";
+  cartonLabel.dataset.totalFor = "cartonsActual";
+  cartons.appendChild(cartonLabel);
+  tr.appendChild(cartons);
+
+  const fd = document.createElement("td");
+  fd.className = "compare";
+  fd.appendChild(makeInput("fdExpected","Sygnatura z dokumentu","text",data));
+  fd.appendChild(makeInput("fdActual","Wpisz tylko przy niezgodności","text",data));
+  const approve = document.createElement("button");
+  approve.type = "button";
+  approve.className = "approve-btn";
+  approve.textContent = data.fdApproved ? "✓ Zatwierdzono" : "Zatwierdź zgodność";
+  if (data.fdApproved) approve.classList.add("approved");
+  approve.title = "Potwierdź, że sygnatura na produkcie jest taka sama jak w dokumencie";
+  approve.addEventListener("click", () => {
+    const expected = fd.querySelector('[data-field="fdExpected"]').value.trim();
+    if (!expected) {
+      notify("Brak sygnatury FD z dokumentu. Wpisz ją lub popraw dane w Excelu.", "error");
+      return;
+    }
+    const actualInput = fd.querySelector('[data-field="fdActual"]');
+    actualInput.value = expected;
+    tr.dataset.fdApproved = "true";
+    approve.textContent = "✓ Zatwierdzono";
+    approve.classList.add("approved");
+    checkRow(tr);
+    save();
+  });
+  fd.appendChild(approve);
+  const fdLabel = document.createElement("small");
+  fdLabel.textContent = "Jeśli zgodna – zatwierdź. Jeśli inna – wpisz aktualną.";
+  fd.appendChild(fdLabel);
+
+  const evidenceBox = document.createElement("div");
+  evidenceBox.className = "fd-evidence";
+  evidenceBox.hidden = true;
+
+  const evidenceTitle = document.createElement("div");
+  evidenceTitle.className = "fd-evidence-title";
+  evidenceTitle.textContent = "Niezgodność sygnatury FD — dodaj zdjęcie produktu";
+  evidenceBox.appendChild(evidenceTitle);
+
+  const photoInput = document.createElement("input");
+  photoInput.type = "file";
+  photoInput.accept = "image/*";
+  photoInput.multiple = true;
+  photoInput.className = "fd-photo-input";
+
+  const photoButton = document.createElement("button");
+  photoButton.type = "button";
+  photoButton.className = "fd-photo-button";
+  photoButton.textContent = "+ Dodaj zdjęcie";
+  photoButton.addEventListener("click", () => photoInput.click());
+
+  const photoHint = document.createElement("div");
+  photoHint.className = "fd-photo-hint";
+  photoHint.textContent = "Zdjęcia zostaną zapisane w chmurze i będą widoczne na innych urządzeniach.";
+
+  const photoList = document.createElement("div");
+  photoList.className = "fd-photo-list";
+  evidenceBox.append(photoButton, photoInput, photoHint, photoList);
+  fd.appendChild(evidenceBox);
+
+  tr._fdEvidenceBox = evidenceBox;
+  tr._fdPhotoList = photoList;
+  photoInput.addEventListener("change", async () => {
+    await uploadFDEvidence(tr, photoInput.files);
+    photoInput.value = "";
+  });
+
+  tr.appendChild(fd);
+
+  tr.appendChild(cell("pl","Sygnatura PL"));
+
+  const statusCell = document.createElement("td");
+  statusCell.className = "status";
+  const status = document.createElement("span");
+  status.className = "status-label";
+  status.textContent = "OCZEKUJE";
+  statusCell.appendChild(status);
+  tr.appendChild(statusCell);
+
+  const deleteCell = document.createElement("td");
+  deleteCell.className = "screen-only";
+  const del = document.createElement("button");
+  del.className = "delete-row";
+  del.type = "button";
+  del.title = "Usuń pozycję";
+  del.setAttribute("aria-label","Usuń pozycję");
+  del.textContent = "×";
+  del.onclick = () => { tr.remove(); updateAll(); };
+  deleteCell.appendChild(del);
+  tr.appendChild(deleteCell);
+
+  if (data.fdApproved) tr.dataset.fdApproved = "true";
+
+  tr.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", () => {
+      if (input.dataset.field === "fdActual") {
+        tr.dataset.fdApproved = "false";
+        const approveButton = tr.querySelector(".approve-btn");
+        approveButton.textContent = "Zatwierdź zgodność";
+        approveButton.classList.remove("approved");
+        renderFDEvidence(tr);
+      }
+      checkRow(tr);
+      save();
+    });
+  });
+
+  document.getElementById("rows").appendChild(tr);
+  updateCartonTotal(tr);
+  checkRow(tr);
+  renderFDEvidence(tr);
+}
+
+function cartonSum(value) {
+  const text = String(value ?? "").trim().replace(/\s/g, "").replace(/,/g, ".");
+  if (!text) return null;
+  // Accept entries such as 10+10, 10 + 10 + 5, or a single number.
+  const parts = text.split("+");
+  if (!parts.length || parts.some(part => part === "" || !/^\d+(?:\.\d+)?$/.test(part))) return NaN;
+  return parts.reduce((sum, part) => sum + Number(part), 0);
+}
+
+function updateCartonTotal(tr) {
+  const input = tr.querySelector('[data-field="cartonsActual"]');
+  const label = tr.querySelector('[data-total-for="cartonsActual"]');
+  const total = cartonSum(input.value);
+  if (total === null) {
+    label.textContent = "Wpisz otrzymane kartony";
+  } else if (Number.isNaN(total)) {
+    label.textContent = "Sprawdź zapis ilości";
+  } else {
+    label.textContent = "Razem: " + total;
+  }
+}
+
+function checkRow(tr) {
+  const get = name => tr.querySelector(`[data-field="${name}"]`).value.trim();
+  const expectedCartons = get("cartonsExpected");
+  const actualCartons = get("cartonsActual");
+  const expectedFD = get("fdExpected");
+  const actualFD = get("fdActual");
+  const approved = tr.dataset.fdApproved === "true";
+
+  const actualTotal = cartonSum(actualCartons);
+  const cartonsReady = expectedCartons !== "" && actualCartons !== "" && !Number.isNaN(actualTotal);
+  const fdReady = approved || (expectedFD !== "" && actualFD !== "");
+  const cartonsMismatch = cartonsReady && Number(expectedCartons) !== actualTotal;
+  const fdMismatch = !approved && expectedFD !== "" && actualFD !== "" &&
+    expectedFD.toLocaleLowerCase() !== actualFD.toLocaleLowerCase();
+
+  const label = tr.querySelector(".status-label");
+  updateCartonTotal(tr);
+
+  if (cartonsMismatch || fdMismatch || (!Number.isNaN(actualTotal) && actualCartons !== "" && !cartonsReady)) {
+    tr.className = "bad";
+    label.textContent = "NIEZGODNE";
+  } else if (cartonsReady && fdReady) {
+    tr.className = "good";
+    label.textContent = "ZGODNE";
+  } else {
+    tr.className = "pending";
+    label.textContent = "OCZEKUJE";
+  }
+
+  updateCounters();
+}
+function updateCounters() {
+  const rows = [...document.querySelectorAll("#rows tr")];
+  const good = rows.filter(r => r.classList.contains("good")).length;
+  const bad = rows.filter(r => r.classList.contains("bad")).length;
+  document.getElementById("countGood").textContent = good;
+  document.getElementById("countBad").textContent = bad;
+  document.getElementById("countPending").textContent = rows.length-good-bad;
+  document.getElementById("countAll").textContent = rows.length;
+}
+
+function updateAll() {
+  document.querySelectorAll("#rows tr").forEach(checkRow);
+  updateCounters();
+  save();
+}
+
+function isFDMismatch(tr) {
+  const expected = tr.querySelector('[data-field="fdExpected"]').value.trim();
+  const actual = tr.querySelector('[data-field="fdActual"]').value.trim();
+  return !!expected && !!actual && expected.toLocaleLowerCase() !== actual.toLocaleLowerCase();
+}
+
+function renderFDEvidence(tr) {
+  if (!tr._fdEvidenceBox || !tr._fdPhotoList) return;
+  tr._fdEvidenceBox.hidden = !isFDMismatch(tr);
+  tr._fdPhotoList.innerHTML = "";
+
+  (tr._fdEvidence || []).forEach((photo, index) => {
+    const item = document.createElement("div");
+    item.className = "fd-photo-item";
+
+    const link = document.createElement("a");
+    link.href = photo.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = photo.name || "Zdjęcie produktu";
+
+    const image = document.createElement("img");
+    image.src = photo.url;
+    image.alt = photo.name || "Zdjęcie produktu";
+    link.appendChild(image);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "fd-photo-remove";
+    remove.textContent = "×";
+    remove.title = "Usuń zdjęcie";
+    remove.addEventListener("click", async () => {
+      if (!confirm("Czy na pewno usunąć to zdjęcie?")) return;
+      try {
+        if (photo.path) await storage.ref(photo.path).delete();
+        tr._fdEvidence.splice(index, 1);
+        renderFDEvidence(tr);
+        save();
+        notify("Zdjęcie zostało usunięte.");
+      } catch(error) {
+        console.error("Błąd usuwania zdjęcia:", error);
+        notify("Nie udało się usunąć zdjęcia: " + error.message, "error");
+      }
+    });
+
+    item.append(link, remove);
+    tr._fdPhotoList.appendChild(item);
+  });
+}
+
+async function uploadFDEvidence(tr, fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  if (!isFDMismatch(tr)) {
+    notify("Wpisz inną sygnaturę FD niż w dokumencie, aby dodać zdjęcie.", "error");
+    return;
+  }
+  if (files.some(file => !file.type.startsWith("image/"))) {
+    notify("Można dodawać wyłącznie pliki graficzne.", "error");
+    return;
+  }
+  if (files.some(file => file.size > 8 * 1024 * 1024)) {
+    notify("Każde zdjęcie może mieć maksymalnie 8 MB.", "error");
+    return;
+  }
+
+  const evidence = tr._fdEvidence || (tr._fdEvidence = []);
+  if (evidence.length + files.length > 8) {
+    notify("Do jednej pozycji można dodać maksymalnie 8 zdjęć.", "error");
+    return;
+  }
+
+  const button = tr._fdEvidenceBox.querySelector(".fd-photo-button");
+  button.disabled = true;
+  button.textContent = "Wysyłanie…";
+
+  try {
+    for (const file of files) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = "deliveryChecks/" + tr.dataset.rowId + "/" + Date.now() + "-" + safeName;
+      const ref = storage.ref(path);
+      await ref.put(file, { contentType: file.type });
+      const url = await ref.getDownloadURL();
+      evidence.push({ name: file.name, path, url });
+    }
+    renderFDEvidence(tr);
+    save();
+    notify("Zdjęcia zostały zapisane w chmurze.");
+  } catch(error) {
+    console.error("Błąd wysyłania zdjęcia:", error);
+    notify("Nie udało się wysłać zdjęcia: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "+ Dodaj zdjęcie";
+  }
+}
+
+function getRowData(tr) {
+  const item = {};
+  tr.querySelectorAll("[data-field]").forEach(input => item[input.dataset.field] = input.value);
+  item.fdApproved = tr.dataset.fdApproved === "true";
+  item.rowId = tr.dataset.rowId;
+  item.fdEvidence = Array.isArray(tr._fdEvidence) ? tr._fdEvidence : [];
+  return item;
+}
+
+// ===== ZAPIS LOKALNY + SYNCHRONIZACJA FIREBASE =====
+// Ta sama baza Firebase co w aplikacji Magazyn PRO.
+// Wszystkie urządzenia korzystają z jednego dokumentu: deliveryChecks/main.
+const firebaseConfig = {
+  apiKey: "AIzaSyAbMTVozOhIXesvF59REYnIOtmo-V5qimk",
+  authDomain: "forevermagazyn.firebaseapp.com",
+  projectId: "forevermagazyn",
+  storageBucket: "forevermagazyn.firebasestorage.app",
+  messagingSenderId: "251843942343",
+  appId: "1:251843942343:web:2c81227b12ab4ad0052be2"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+const cloudDocument = db.collection("deliveryChecks").doc("main");
+const clientId = "kontrola-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+let cloudReady = false;
+let applyingCloudData = false;
+let cloudSaveTimer = null;
+let firstCloudSnapshot = true;
+
+function setCloudStatus(message, type="") {
+  const el = document.getElementById("cloudSyncStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "cloud-sync-status" + (type ? " " + type : "");
+}
+
+function getDocumentData() {
+  const rows = [...document.querySelectorAll("#rows tr")].map(getRowData);
+  const headers = {};
+  headerIds.forEach(id => headers[id] = document.getElementById(id).value);
+  return { rows, headers };
+}
+
+function saveLocal(data=getDocumentData()) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {
+    console.warn("Nie udało się zapisać danych lokalnie", e);
+  }
+}
+
+function save() {
+  const data = getDocumentData();
+  saveLocal(data);
+  if (!cloudReady || applyingCloudData) return;
+
+  clearTimeout(cloudSaveTimer);
+  setCloudStatus("Zmiany oczekują na zapis w chmurze…");
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      await cloudDocument.set({
+        payload: data,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: clientId
+      });
+      setCloudStatus("✓ Zapisano w chmurze — dane są dostępne na innych urządzeniach", "ok");
+    } catch(error) {
+      console.error("Błąd zapisu Firebase:", error);
+      setCloudStatus("Błąd zapisu do chmury: " + (error.message || "sprawdź połączenie i reguły Firestore"), "error");
+    }
+  }, 450);
+}
+
+function applyCloudData(data) {
+  if (!data || typeof data !== "object") return;
+  applyingCloudData = true;
+  try {
+    const payload = data.payload || data;
+    Object.entries(payload.headers || {}).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = value ?? "";
+    });
+    document.getElementById("rows").innerHTML = "";
+    (Array.isArray(payload.rows) ? payload.rows : []).forEach(addRow);
+    if (!document.querySelector("#rows tr")) addRow();
+    document.querySelectorAll("#rows tr").forEach(checkRow);
+    updateCounters();
+    saveLocal(payload);
+  } finally {
+    applyingCloudData = false;
+  }
+}
+
+function startCloudSync() {
+  setCloudStatus("Łączenie z bazą danych w chmurze…");
+  cloudDocument.onSnapshot(snapshot => {
+    if (firstCloudSnapshot) {
+      firstCloudSnapshot = false;
+      cloudReady = true;
+
+      if (snapshot.exists) {
+        const cloudData = snapshot.data();
+        applyCloudData(cloudData);
+        setCloudStatus("✓ Połączono — dokument wczytany z chmury", "ok");
+      } else {
+        // Pierwsze uruchomienie: przenieś zapis z tej przeglądarki do chmury.
+        let localData = null;
+        try { localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
+        catch(e) { console.warn(e); }
+        const dataToUpload = localData || getDocumentData();
+        cloudDocument.set({
+          payload: dataToUpload,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: clientId
+        }).then(() => {
+          setCloudStatus("✓ Pierwszy dokument zapisany w chmurze", "ok");
+        }).catch(error => {
+          console.error("Błąd pierwszego zapisu Firebase:", error);
+          setCloudStatus("Błąd zapisu do chmury: " + (error.message || "sprawdź reguły Firestore"), "error");
+        });
+      }
+      return;
+    }
+
+    if (!snapshot.exists) return;
+    const cloudData = snapshot.data();
+    // Nie odświeżaj strony własnym zapisem; aktualizuj tylko z innych urządzeń/kart.
+    if (cloudData.updatedBy !== clientId) {
+      clearTimeout(cloudSaveTimer);
+      applyCloudData(cloudData);
+      setCloudStatus("✓ Odebrano najnowsze dane z chmury", "ok");
+    }
+  }, error => {
+    console.error("Firebase onSnapshot error:", error);
+    cloudReady = false;
+    setCloudStatus("Brak dostępu do chmury: " + (error.message || "sprawdź połączenie i reguły Firestore"), "error");
+  });
+}
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) {
+      Object.entries(saved.headers || {}).forEach(([id,value]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value;
+      });
+      (saved.rows || []).forEach(addRow);
+    }
+  } catch(e) { console.error(e); }
+  if (!document.querySelector("#rows tr")) addRow();
+  updateCounters();
+}
+
+function normalize(value) {
+  return String(value ?? "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+}
+
+function parseExcelDate(value) {
+  if (value instanceof Date && !isNaN(value)) {
+    return value.toLocaleDateString("pl-PL");
+  }
+  if (typeof value === "number" && value > 10000 && window.XLSX) {
+    const d = XLSX.SSF.parse_date_code(value);
+    if (d) return [String(d.d).padStart(2,"0"),String(d.m).padStart(2,"0"),d.y].join("-");
+  }
+  return String(value ?? "").trim();
+}
+
+document.getElementById("fileInput").addEventListener("change", async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (typeof XLSX === "undefined") throw new Error("Nie można załadować biblioteki do odczytu Excela.");
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer,{type:"array",cellDates:true});
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const matrix = XLSX.utils.sheet_to_json(sheet,{header:1,defval:"",raw:true});
+
+    const aliases = {
+      code:["kod","code","kod produktu","product code"],
+      batch:["partia","batch","nr partii"],
+      date:["data","date","data waznosci","data ważności"],
+      desc:["opis","description","nazwa","nazwa produktu","product"],
+      pieces:["sztuki","sztuk","szt","ilość sztuk","ilosc sztuk","quantity","qty"],
+      cartonsExpected:["kartony","karton","kartony oczekiwane","ilość kartonów","ilosc kartonow"],
+      fdExpected:["sygnatura","sygnatura fd","fd","signature fd"],
+      pl:["sygnatura etykiety pl","etykiety pl","sygnatura pl","sygnatura polska"]
+    };
+
+    let headerRow = -1, columns = {};
+    for (let r=0; r<Math.min(matrix.length,20); r++) {
+      const found = {};
+      matrix[r].forEach((value,i) => {
+        const v = normalize(value);
+        Object.entries(aliases).forEach(([field,names]) => {
+          if (names.some(name => normalize(name) === v)) found[field] = i;
+        });
+      });
+      if (found.code !== undefined && found.desc !== undefined) {
+        headerRow = r; columns = found; break;
+      }
+    }
+   if (headerRow < 0) {
+    throw new Error("Nie rozpoznano nagłówków. W arkuszu powinny znajdować się kolumny KOD i OPIS.");
+  }
+
+  // Sygnatura FD znajduje się w kolumnie bezpośrednio przed Sygnaturą PL.
+  if (columns.fdExpected === undefined && columns.pl !== undefined && columns.pl > 0) {
+    columns.fdExpected = columns.pl - 1;
+  }
+
+const getValue = (row,field) =>
+  columns[field] === undefined ? "" : (row[columns[field]] ?? "");
+    const products = [];
+    for (let r=headerRow+1; r<matrix.length; r++) {
+      const row = matrix[r];
+      if (!row || row.every(v => v === "")) continue;
+      const code = getValue(row,"code"), desc = getValue(row,"desc");
+      if (String(code).trim()==="" && String(desc).trim()==="") continue;
+      products.push({
+        code:String(code).trim(),
+        batch:String(getValue(row,"batch")).trim(),
+        date:parseExcelDate(getValue(row,"date")),
+        desc:String(desc).trim(),
+        pieces:String(getValue(row,"pieces")).trim(),
+        cartonsExpected:String(getValue(row,"cartonsExpected")).trim(),
+        cartonsActual:"",
+        fdExpected:String(getValue(row,"fdExpected")).trim(),
+        fdActual:"",
+        pl:String(getValue(row,"pl")).trim()
+      });
+    }
+    if (!products.length) throw new Error("W wybranym arkuszu nie znaleziono pozycji do zaimportowania.");
+
+    const replace = confirm(
+      `Znaleziono ${products.length} pozycji.\n\n` +
+      "OK – zastąp aktualną listę.\n" +
+      "Anuluj – dodaj pozycje do obecnej listy."
+    );
+    if (replace) document.getElementById("rows").innerHTML = "";
+    products.forEach(addRow);
+    updateAll();
+    notify(`Zaimportowano ${products.length} pozycji z pliku „${file.name}”.`);
+  } catch(error) {
+    console.error(error);
+    notify(error.message || "Wystąpił błąd podczas odczytu pliku.", "error");
+  }
+  e.target.value = "";
+});
+
+async function exportExcel() {
+  const button = document.querySelector(".btn-green");
+  if (typeof ExcelJS === "undefined") {
+    notify("Nie można załadować biblioteki eksportu Excel. Sprawdź połączenie z internetem.", "error");
+    return;
+  }
+  button.disabled = true;
+  const oldText = button.textContent;
+  button.textContent = "Przygotowywanie raportu…";
+
+  try {
+    const wb = new ExcelJS.Workbook();
+    wb.creator = "Kontrola wejściowa";
+    wb.created = new Date();
+    const ws = wb.addWorksheet("Kontrola dostawy", {views:[{state:"frozen",ySplit:6}]});
+
+    ws.mergeCells("A1:K1");
+    ws.getCell("A1").value = "KONTROLA WEJŚCIOWA WYROBÓW GOTOWYCH";
+    ws.getCell("A1").font = {bold:true,size:16,color:{argb:"FFFFFFFF"}};
+    ws.getCell("A1").fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FF17324D"}};
+    ws.getCell("A1").alignment = {vertical:"middle",horizontal:"left"};
+    ws.getRow(1).height = 30;
+
+    ws.addRow(["DOSTAWCA",document.getElementById("supplier").value,"NUMER DOKUMENTU",document.getElementById("documentNumber").value]);
+    ws.addRow(["ADRES DOSTAWCY",document.getElementById("supplierAddress").value,"DATA DOSTAWY",document.getElementById("deliveryDate").value]);
+    ws.addRow(["NUMER KONTROLI",document.getElementById("controlNumber").value,"DATA KONTROLI",document.getElementById("controlDate").value]);
+    ws.addRow([]);
+
+    const headers = ["KOD","PARTIA","DATA","OPIS PRODUKTU","SZTUKI","KARTONY PLANOWANE","KARTONY OTRZYMANE (SUMA)","SYGNATURA FD – DOKUMENT","SYGNATURA FD – PRODUKT","SYGNATURA PL","WYNIK KONTROLI"];
+    const header = ws.addRow(headers);
+    header.height = 32;
+    header.eachCell(cell => {
+      cell.font = {bold:true,color:{argb:"FFFFFFFF"},size:9};
+      cell.fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FF244965"}};
+      cell.alignment = {horizontal:"center",vertical:"middle",wrapText:true};
+      cell.border = {top:{style:"thin"},bottom:{style:"thin"},left:{style:"thin"},right:{style:"thin"}};
+    });
+
+    const rows = [...document.querySelectorAll("#rows tr")];
+    rows.forEach(tr => {
+      const get = name => tr.querySelector(`[data-field="${name}"]`).value;
+      const status = tr.querySelector(".status-label").textContent;
+      const row = ws.addRow([
+        get("code"),get("batch"),get("date"),get("desc"),get("pieces"),
+        get("cartonsExpected"),
+        cartonSum(get("cartonsActual")) === null || Number.isNaN(cartonSum(get("cartonsActual"))) ? get("cartonsActual") : cartonSum(get("cartonsActual")),
+        get("fdExpected"),
+        tr.dataset.fdApproved === "true" ? "ZATWIERDZONO – zgodna z dokumentem" : get("fdActual"),
+        get("pl"),status
+      ]);
+      const fill = status==="ZGODNE" ? "FFE8F4EC" : status==="NIEZGODNE" ? "FFFBEAEA" : "FFF4F6F8";
+      row.eachCell(cell => {
+        cell.fill = {type:"pattern",pattern:"solid",fgColor:{argb:fill}};
+        cell.alignment = {vertical:"middle",wrapText:true};
+        cell.border = {bottom:{style:"thin",color:{argb:"FFD6DEE6"}}};
+      });
+      row.getCell(11).font = {bold:true,color:{argb:status==="ZGODNE"?"FF23633A":status==="NIEZGODNE"?"FFA52E32":"FF667788"}};
+      row.height = 24;
+    });
+
+    ws.columns = [
+      {width:15},{width:16},{width:15},{width:40},{width:11},
+      {width:19},{width:19},{width:25},{width:25},{width:20},{width:18}
+    ];
+    ws.autoFilter = {from:{row:6,column:1},to:{row:6+rows.length,column:11}};
+    ws.pageSetup = {orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+    ws.headerFooter = {oddFooter:"&LKontrola wejściowa wyrobów gotowych&CStrona &P z &N&RForever Living Products Poland"};
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Raport_kontroli_dostawy_" + new Date().toISOString().slice(0,10) + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1500);
+    notify("Raport Excel został przygotowany.");
+  } catch(error) {
+    console.error(error);
+    notify("Nie udało się przygotować pliku Excel.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+}
+
+function clearData() {
+  if (!confirm("Czy na pewno wyczyścić wszystkie pozycje i dane dokumentu?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  headerIds.forEach(id => document.getElementById(id).value = id==="controlNumber" ? "GM-03-01" : "");
+  document.getElementById("rows").innerHTML = "";
+  addRow();
+  save();
+  notify("Dokument został wyczyszczony i zapisany.");
+}
+
+headerIds.forEach(id => document.getElementById(id).addEventListener("input",save));
+
+const today = new Date().toLocaleDateString("pl-PL");
+document.getElementById("todayLabel").textContent = today;
+document.getElementById("reportDate").textContent = "Data wygenerowania: " + today;
+
+load();
+startCloudSync();
+</script>
+</body>
+</html>
