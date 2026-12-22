@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator kodów QR</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  font-family: Arial, sans-serif;
+  background: #eef2ff;
+  color: #172033;
+}
+.container {
+  max-width: 750px;
+  margin: 30px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #0001;
+}
+h1 { text-align: center; }
+textarea {
+  width: 100%;
+  height: 190px;
+  padding: 15px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  resize: vertical;
+}
+button {
+  padding: 14px 18px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.generate {
+  background: #315efb;
+  color: white;
+}
+.clear {
+  background: #e9edf5;
+  color: #172033;
+}
+#qr {
+  margin: 25px auto;
+  display: flex;
+  justify-content: center;
+  min-height: 20px;
+}
+#qr img, #qr canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+.download {
+  width: 100%;
+  background: #172033;
+  color: white;
+}
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.info {
+  color: #687386;
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>📱 Generator kodów QR</h1>
+
+<h3>1. Wpisz swoją notatkę</h3>
+
+<textarea id="tekst"
+placeholder="Napisz tutaj wszystko, co chcesz..."></textarea>
+
+<p class="info">
+Wpisany tekst zostanie zapisany bezpośrednio w kodzie QR.
+</p>
+
+<button class="generate" onclick="generuj()">
+Generuj kod QR
+</button>
+
+<button class="clear" onclick="wyczysc()">
+Wyczyść
+</button>
+
+<h3>2. Twój kod QR</h3>
+
+<div id="qr">
+</div>
+
+<button class="download" id="pobierz"
+onclick="pobierz()" disabled>
+Pobierz kod QR PNG
+</button>
+
+<p class="info">
+Zeskanuj kod telefonem, aby odczytać swoją notatkę.
+</p>
+</div>
+
+<script>
+let kodQR = null;
+
+function generuj() {
+  const tekst = document.getElementById("tekst").value;
+  const miejsce = document.getElementById("qr");
+
+  if (!tekst.trim()) {
+    alert("Najpierw wpisz swoją notatkę!");
+    return;
+  }
+
+  if (typeof QRCode === "undefined") {
+    alert("Sprawdź połączenie z internetem i odśwież stronę.");
+    return;
+  }
+
+  miejsce.innerHTML = "";
+
+  kodQR = new QRCode(miejsce, {
+    text: tekst,
+    width: 260,
+    height: 260,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.L
+  });
+
+  document.getElementById("pobierz").disabled = false;
+}
+
+function wyczysc() {
+  document.getElementById("tekst").value = "";
+  document.getElementById("qr").innerHTML = "";
+  document.getElementById("pobierz").disabled = true;
+  kodQR = null;
+}
+
+function pobierz() {
+  if (!kodQR) return;
+
+  const miejsce = document.getElementById("qr");
+  const canvas = miejsce.querySelector("canvas");
+  const obraz = miejsce.querySelector("img");
+
+  let link;
+
+  if (canvas) {
+    link = canvas.toDataURL("image/png");
+  } else if (obraz) {
+    link = obraz.src;
+  } else {
+    return;
+  }
+
+  const a = document.createElement("a");
+  a.href = link;
+  a.download = "moja-notatka-QR.png";
+  a.click();
+}
+</script>
+
+</body>
+</html>
